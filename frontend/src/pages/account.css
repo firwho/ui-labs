@@ -1,0 +1,232 @@
+.account-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.account-page h2 {
+  font: 750 20px/1.3 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+.account-page p {
+  color: var(--meta);
+}
+.discord-account,
+.creator-list {
+  border: 1px solid var(--tile-line);
+  border-radius: 14px;
+  background: var(--tile);
+}
+.discord-account {
+  padding: 24px;
+  background: linear-gradient(112deg, var(--tint), var(--tile) 76%);
+}
+.discord-summary,
+.discord-identity,
+.discord-actions,
+.account-page button,
+.creator-heading,
+.creator-identity,
+.creator-roles,
+.creator-missing,
+.account-help summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.discord-summary {
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.discord-identity {
+  gap: 16px;
+  flex: 1 1 270px;
+  min-width: 0;
+}
+.discord-identity h2 {
+  margin-bottom: 4px;
+}
+.discord-avatar,
+.creator-emblem {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 13%, var(--tile));
+}
+.discord-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.discord-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.discord-actions,
+.creator-heading,
+.creator-roles {
+  flex-wrap: wrap;
+}
+.account-page button {
+  justify-content: center;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: var(--tile);
+  border: 1px solid var(--tile-line);
+  color: var(--text);
+}
+.account-page button:hover:not(:disabled) {
+  border-color: var(--violet);
+}
+.account-page .discord-login {
+  background: var(--cta);
+  color: white;
+  border-color: transparent;
+}
+.account-page .discord-login:hover:not(:disabled) {
+  background: #8049db;
+}
+.account-page button:disabled {
+  opacity: 0.72;
+}
+.account-page .discord-notice {
+  border-left: 2px solid var(--pink);
+  padding-left: 12px;
+  margin-top: 16px;
+  color: var(--text);
+}
+.discord-check {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.creator-heading {
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.creator-heading span,
+.creator-roles li {
+  border-radius: 7px;
+  padding: 4px 10px;
+  color: var(--violet);
+  background: var(--tint);
+  font-size: 13px;
+  font-weight: 600;
+}
+.creator-heading span {
+  color: var(--pink);
+  background: color-mix(in srgb, var(--pink) 11%, var(--tile));
+}
+.creator-list {
+  margin-top: 18px;
+}
+.creator-row {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.85fr) minmax(0, 1.6fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 24px;
+}
+.creator-row + .creator-row {
+  border-top: 1px solid var(--tile-line);
+}
+.creator-identity {
+  gap: 14px;
+}
+.creator-emblem {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+.creator-identity h3 {
+  font: 700 17px/1.4 var(--font-heading);
+}
+.creator-identity p {
+  font-size: 13px;
+  margin-top: 3px;
+}
+.creator-access p {
+  margin-top: 7px;
+}
+.creator-access strong {
+  color: var(--text);
+  font-weight: 550;
+}
+.creator-missing {
+  color: var(--pink);
+  font-weight: 600;
+}
+.creator-row button {
+  color: var(--violet);
+}
+.account-help {
+  color: var(--meta);
+  font-size: 14px;
+}
+.account-help summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+  list-style: none;
+  width: fit-content;
+}
+.account-help summary::-webkit-details-marker {
+  display: none;
+}
+.account-help svg {
+  color: var(--violet);
+  flex: none;
+}
+.account-help[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.account-help p {
+  margin-top: 12px;
+  max-width: 84ch;
+  line-height: 1.65;
+}
+@container (max-width:850px) {
+  .discord-account,
+  .creator-row {
+    padding: 18px;
+  }
+  .creator-row {
+    gap: 16px;
+  }
+  .creator-identity {
+    gap: 10px;
+  }
+  .discord-identity {
+    flex-basis: 240px;
+  }
+}
+@container (max-width:665px) {
+  .creator-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .creator-access {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .creator-identity h3 {
+    font-size: 16px;
+  }
+  .creator-emblem {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] .account-page button {
+    transition:
+      border-color 150ms,
+      background-color 150ms;
+  }
+}

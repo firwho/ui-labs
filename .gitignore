@@ -1,0 +1,42 @@
+build/bin
+.hallmark/
+node_modules
+frontend/dist
+.env
+.firwho-discord.json
+server/.dev.vars
+server/.dev.vars.*
+!server/.dev.vars.example
+server/.wrangler
+*.test.exe
+package-repository/
+src-tauri/target/
+src-tauri/binaries/*
+!src-tauri/binaries/.gitkeep
+
+# Local credentials and environment overrides
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Generated executables, caches and local diagnostics
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+frontend/package.json.md5
+docs/ui-preview/
+
+# Local-only third-party catalog previews
+/frontend/src/assets/catalog/creators/*
+!/frontend/src/assets/catalog/creators/firwho-symbol.png

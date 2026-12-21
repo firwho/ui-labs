@@ -1,0 +1,10 @@
+{
+  "name": "firwho-hub-desktop",
+  "version": "0.2.6",
+  "private": true,
+  "scripts": {
+    "desktop:dev": "node scripts/desktop.mjs dev",
+    "desktop:build": "node scripts/desktop.mjs build",
+    "desktop:icons": "node frontend/node_modules/@tauri-apps/cli/tauri.js icon build/appicon.png --output src-tauri/icons"
+  }
+}

@@ -1,0 +1,213 @@
+.utility-page {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding-bottom: var(--space-8);
+}
+.utility-page h2 {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.utility-page p {
+  line-height: 1.65;
+}
+.utility-page :is(button, input, select, a, [role="switch"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  transition: none;
+}
+.utility-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.utility-section {
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: var(--space-6) 0 0;
+  background: var(--transparent);
+}
+.utility-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+.utility-select {
+  width: 240px;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  padding: var(--space-2) var(--space-3);
+  font-size: 13px;
+}
+.utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--border);
+}
+.utility-preferences {
+  padding-top: 0;
+}
+.utility-preferences .utility-row:last-child,
+.utility-folder-list .utility-row:last-child {
+  border-bottom: 0;
+}
+.utility-folder-list {
+  margin-top: var(--space-4);
+}
+.utility-folder-row > div {
+  flex: 1;
+}
+.utility-folder-row p:last-child {
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.utility-reset {
+  align-self: flex-start;
+}
+.utility-choice .ui-select-trigger {
+  width: 240px;
+  min-height: 40px;
+  border-radius: 6px;
+}
+.controls-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: 9px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.controls-list kbd {
+  white-space: nowrap;
+}
+.utility-receipts {
+  margin-top: var(--space-4);
+}
+.utility-receipt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--border);
+}
+.utility-receipt > div {
+  min-width: 0;
+}
+.utility-receipt small {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--muted);
+  font-size: 12px;
+}
+.utility-downloads .download-task {
+  padding-top: var(--space-5);
+}
+.utility-downloads progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+  margin-top: var(--space-5);
+}
+@media (max-width: 640px) {
+  .utility-choice,
+  .utility-receipt {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .utility-choice .ui-select-trigger,
+  .utility-select {
+    width: 100%;
+  }
+}
+
+.settings-page {
+  gap: 20px;
+  --muted: var(--meta);
+  --border: var(--tile-line);
+}
+.settings-intro {
+  color: var(--meta);
+}
+.settings-page .utility-section {
+  background: var(--tile);
+  border: 1px solid var(--tile-line);
+  border-radius: 14px;
+  padding: 20px;
+  min-width: 0;
+}
+.settings-page .utility-preferences {
+  padding-block: 0;
+}
+.settings-page .utility-row {
+  padding-block: 15px;
+  gap: 14px;
+}
+.settings-page .utility-folder-row:last-child {
+  padding-bottom: 0;
+}
+.settings-page
+  :is(.hub-button, .ui-button, .utility-select, .ui-select-trigger) {
+  min-height: 40px;
+  border-radius: 9px;
+  background: var(--tint);
+  border: 1px solid var(--tile-line);
+  color: var(--violet);
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.settings-page :is(.utility-select, .ui-select-trigger) {
+  color: var(--text);
+  --field-border: var(--tile-line);
+}
+.settings-page :is(.hub-button, .ui-button):hover {
+  border-color: var(--violet);
+  background: var(--tint);
+}
+.settings-page .ui-switch {
+  flex-shrink: 0;
+}
+.settings-page .ui-switch::before {
+  background: #685e79;
+}
+.settings-page .ui-switch[data-state="checked"]::before {
+  background: var(--cta);
+}
+.settings-page .ui-switch .ui-switch-thumb {
+  background: white;
+}
+.settings-page .utility-reset {
+  background: transparent;
+  color: var(--meta);
+}
+.settings-page .utility-reset:hover {
+  color: var(--pink);
+  border-color: var(--pink);
+}
+@container (max-width:620px) {
+  .settings-page .utility-choice {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .settings-page .utility-choice :is(.utility-select, .ui-select-trigger) {
+    width: 100%;
+  }
+}

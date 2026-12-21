@@ -1,0 +1,410 @@
+/* Hallmark v2.0.0 · redesign: full · shape: app screen · theme: brand · scope: app · signature: illustrated edition index */
+/* Critique: replace nested card tiles with readable edition rows and direct package actions. */
+.fh-games-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  color: var(--text);
+}
+.fh-games-v2 h1,
+.fh-games-v2 h2 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.fh-games-v2 h1 {
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.fh-games-v2 h2 {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.fh-games-v2 p {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 13px;
+  margin: var(--space-2) 0 0;
+}
+.fh-games-v2 button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    opacity var(--motion-normal),
+    transform var(--motion-normal);
+}
+.fh-games-v2 button:hover {
+  background: var(--surface-alt);
+}
+.fh-games-v2 button:active {
+  transform: translateY(1px);
+}
+.fh-games-v2 button:focus-visible,
+.fh-games-v2 input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.fh-games-v2 button:disabled {
+  opacity: 0.5;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.fh-games-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-5);
+}
+.fh-games-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-block: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.fh-games-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 280px;
+  min-width: 180px;
+}
+.fh-games-search > .app-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.fh-games-search input {
+  width: 100%;
+  min-height: 36px;
+  padding-inline: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+}
+.fh-games-search > button {
+  position: absolute;
+  right: 0;
+  border: 0;
+  padding: var(--space-2);
+}
+.fh-games-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.fh-games-filters > button {
+  border-color: var(--transparent);
+  font-size: 12px;
+  color: var(--muted);
+}
+.fh-games-filters > button.is-active {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+.fh-games-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: -8px;
+}
+.fh-games-error {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  color: var(--danger);
+  background: var(--surface);
+  border-radius: 6px;
+}
+.fh-games-library-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fh-games-edition-card {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--space-6);
+  border-bottom: 1px solid var(--border);
+  padding-block: var(--space-5);
+}
+.fh-games-edition-card:first-child {
+  padding-top: 0;
+}
+.fh-games-card-image {
+  position: relative;
+  align-self: stretch;
+  min-height: 180px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: 6px;
+  isolation: isolate;
+}
+.fh-games-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.fh-games-art-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--scrim), var(--transparent) 80%);
+  opacity: 0.7;
+}
+.fh-games-edition-label {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  color: var(--on-art);
+  font-size: 12px;
+  z-index: 1;
+}
+.fh-games-art-link {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  color: var(--on-art);
+}
+.fh-games-card-icon {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 52px;
+  height: 56px;
+  object-fit: contain;
+}
+.fh-games-card-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 224px;
+  column-gap: var(--space-6);
+  align-content: start;
+  min-width: 0;
+}
+.fh-games-card-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  grid-column: 1;
+}
+.fh-games-card-title h2 {
+  font-size: 17px;
+}
+.fh-games-card-title > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.fh-games-description {
+  grid-column: 1;
+  margin-top: var(--space-2) !important;
+}
+.fh-games-folder-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  grid-column: 1;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: var(--space-4);
+}
+.fh-games-folder-status > span:first-child {
+  display: flex;
+}
+.fh-games-install-summary {
+  grid-column: 2;
+  grid-row: 1/4;
+  display: flex;
+  gap: var(--space-6);
+  justify-content: flex-start;
+  margin: 0;
+  align-self: start;
+}
+.fh-games-install-summary > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+}
+.fh-games-install-summary dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.fh-games-install-summary dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.fh-games-card-actions {
+  flex-wrap: wrap;
+  grid-column: 2;
+  grid-row: 4;
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  align-self: end;
+}
+.fh-games-card-actions > button {
+  padding-inline: var(--space-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.fh-games-card-actions .app-icon {
+  display: none;
+}
+.fh-games-card-footer {
+  grid-column: 1;
+  grid-row: 4;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+}
+.fh-games-card-footer > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.fh-games-card-footer > button {
+  border: 0;
+  font-size: 12px;
+  color: var(--muted);
+  padding-inline: 0;
+}
+.fh-games-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--border);
+}
+.fh-games-empty > span {
+  color: var(--muted);
+}
+.fh-games-empty p {
+  margin: 0;
+}
+.fh-games-empty > button {
+  margin-top: var(--space-2);
+}
+.fh-games-help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-5);
+  padding-block: var(--space-1) var(--space-3);
+}
+.fh-games-help-icon {
+  display: none;
+}
+.fh-games-help h2 {
+  font-size: 13px;
+}
+.fh-games-help p {
+  font-size: 12px;
+  max-width: 75ch;
+}
+@media (max-width: 1100px) {
+  .fh-games-edition-card {
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  .fh-games-card-content {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 0 var(--space-4);
+  }
+  .fh-games-toolbar {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .fh-games-search {
+    width: 100%;
+  }
+  .fh-games-caption {
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+}
+@media (max-width: 850px) {
+  .fh-games-card-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fh-games-install-summary {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: var(--space-4);
+  }
+  .fh-games-card-actions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .fh-games-card-footer {
+    grid-row: auto;
+  }
+  .fh-games-card-image {
+    max-height: 220px;
+  }
+  .fh-games-heading {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .fh-games-edition-card {
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .fh-games-help {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .fh-games-help > button {
+    justify-self: start;
+  }
+}
+@media (max-width: 560px) {
+  .fh-games-edition-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fh-games-card-image {
+    min-height: 150px !important;
+  }
+  .fh-games-caption > span:last-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fh-games-v2 button {
+    transition: none;
+  }
+  .fh-games-v2 button:active {
+    transform: none;
+  }
+}
+
+

@@ -1,0 +1,611 @@
+/* Shared density and motion policy. Imported last so legacy pages use the same shell. */
+html,
+body,
+#root {
+  font-size: 13px;
+}
+*,
+*::before,
+*::after {
+  transition-property: opacity, transform !important;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+button:not(:disabled):active {
+  transform: none;
+}
+.app-icon {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.app-shell,
+.splash-screen {
+  background: var(--background);
+}
+.workspace-layout {
+  padding: 0 var(--space-3) var(--space-3);
+  gap: var(--space-3);
+}
+.workspace-panel,
+.hub-sidebar {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.hub-sidebar {
+  width: 216px;
+  padding: var(--space-4) var(--space-3);
+  transition: none;
+}
+.hub-sidebar::before,
+.splash-ambient,
+.splash-grid,
+.orbit-spark {
+  display: none;
+}
+.sidebar-brand {
+  height: 72px;
+  padding: 0 var(--space-3);
+}
+.sidebar-brand .sidebar-wordmark {
+  height: 64px;
+  filter: none;
+  transform: none;
+}
+.sidebar-navigation {
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+}
+.sidebar-link {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  gap: var(--space-2);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sidebar-link.is-active {
+  color: var(--accent);
+  border-color: var(--transparent);
+  background: oklch(from var(--accent) l c h / 0.08);
+}
+.sidebar-link:hover {
+  background: var(--surface-alt);
+  border-color: var(--transparent);
+}
+.nav-active-dot {
+  background: var(--accent);
+}
+.sidebar-membership {
+  background: var(--surface);
+  border-color: var(--border);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border-radius: 8px;
+}
+.sidebar-membership > span:not(.membership-orbit) {
+  font-size: 12px;
+  line-height: 20px;
+  margin: var(--space-1) 0 var(--space-3);
+}
+.sidebar-membership p {
+  font-size: 13px;
+}
+.sidebar-membership .hub-button {
+  font-size: 12px;
+}
+.sidebar-bottom {
+  padding-top: var(--space-4);
+}
+.sidebar-utilities {
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+}
+.titlebar {
+  height: 48px;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  gap: var(--space-2);
+}
+.shell-icon,
+.window-controls button,
+.shell-search {
+  height: 32px;
+  border-radius: 6px;
+}
+.shell-search {
+  font-size: 12px;
+  gap: var(--space-2);
+}
+.window-controls {
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+}
+.hub-topnav {
+  height: 56px;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-6);
+  gap: var(--space-4);
+}
+.topnav-actions {
+  gap: var(--space-3);
+}
+.topnav-breadcrumb {
+  font-size: 13px;
+}
+.topnav-text-link,
+.topnav-profile,
+.hub-icon-button {
+  min-height: 32px;
+  font-size: 12px;
+}
+.topnav-profile strong {
+  font-size: 12px;
+}
+.topnav-profile small {
+  font-size: 11px;
+}
+.language-switch {
+  padding: 0;
+  height: 32px;
+}
+.language-switch button {
+  font-size: 11px;
+  height: 28px;
+  padding: 0 var(--space-2);
+}
+.language-switch .selected {
+  color: var(--text);
+  background: var(--surface-alt);
+}
+.profile-avatar {
+  width: 32px;
+  height: 32px;
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--muted);
+}
+.page-view {
+  padding: var(--space-6);
+}
+.shell-statusbar {
+  padding: 0 var(--space-6);
+  height: 28px;
+  font-size: 11px;
+}
+.launcher-content {
+  scrollbar-color: var(--border) var(--transparent);
+}
+.launcher-content::-webkit-scrollbar-thumb {
+  background: var(--border);
+}
+.ui-button,
+.ui-input,
+.hub-button {
+  min-height: 32px;
+  padding: var(--space-2) var(--space-3);
+  font-size: 13px;
+  border-radius: 8px;
+}
+.hub-button {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--surface);
+}
+.hub-button-gold,
+.ui-button-primary,
+.home-primary {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.hub-button-gold:hover,
+.ui-button-primary:hover,
+.home-primary:hover {
+  background: var(--accent);
+  opacity: 0.9;
+}
+.ui-switch {
+  width: 36px;
+  height: 20px;
+  background: var(--border);
+}
+.ui-switch-thumb {
+  width: 16px;
+  height: 16px;
+}
+.ui-switch[data-state="checked"] .ui-switch-thumb {
+  transform: translateX(16px);
+}
+.ui-tooltip {
+  font-size: 12px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+.ui-menu-item,
+[cmdk-item] {
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  font-size: 13px;
+}
+.ui-modal {
+  border-radius: 12px;
+}
+.ui-description {
+  font-size: 13px;
+}
+.ui-select-trigger {
+  min-height: 36px;
+}
+.home-v2,
+.games-v2 {
+  gap: var(--space-6);
+}
+.home-game-option,
+.home-setup,
+.home-tool,
+.home-installed,
+.home-access,
+.games-edition-card,
+.games-toolbar,
+.games-help,
+.catalog-card,
+.package-panel,
+.profile-choice {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.home-hero {
+  border-radius: 12px;
+  border-color: var(--border);
+}
+.home-game-picker.is-active {
+  border-color: var(--accent);
+  background: var(--surface-alt);
+}
+.home-game-option.is-selected {
+  border-color: var(--accent);
+}
+.home-game-option,
+.home-hero {
+  background: var(--scrim);
+}
+.home-game-shade {
+  background: linear-gradient(
+    180deg,
+    oklch(from var(--scrim) l c h / 0.05),
+    oklch(from var(--scrim) l c h / 0.85)
+  );
+}
+.home-hero-gradient {
+  background:
+    linear-gradient(
+      90deg,
+      oklch(from var(--scrim) l c h / 0.93),
+      oklch(from var(--scrim) l c h / 0.65) 45%,
+      oklch(from var(--scrim) l c h / 0.1)
+    ),
+    linear-gradient(
+      0deg,
+      oklch(from var(--scrim) l c h / 0.75),
+      var(--transparent) 65%
+    );
+}
+.home-edition {
+  color: var(--on-art);
+  background: oklch(from var(--scrim) l c h / 0.5);
+  border-color: oklch(from var(--on-art) l c h / 0.2);
+}
+.home-hero-eyebrow {
+  color: oklch(from var(--on-art) l c h / 0.8);
+}
+.games-art-gradient {
+  background: linear-gradient(
+    180deg,
+    oklch(from var(--scrim) l c h / 0.1),
+    oklch(from var(--scrim) l c h / 0.05) 25%,
+    oklch(from var(--scrim) l c h / 0.8)
+  );
+}
+.games-art-link {
+  color: var(--on-art);
+  background: oklch(from var(--scrim) l c h / 0.4);
+  border-color: oklch(from var(--on-art) l c h / 0.2);
+}
+[data-theme="light"] .sidebar-wordmark,
+[data-theme="light"] .splash-wordmark {
+  filter: brightness(0.3);
+}
+.home-game-option:hover .home-game-art,
+.home-game-option.is-selected .home-game-art {
+  transform: none;
+}
+.home-game-option-copy strong {
+  color: var(--on-art);
+}
+.home-game-option-copy small {
+  color: oklch(from var(--on-art) l c h / 0.75);
+}
+.home-heading h1 > span:not(.home-greeting),
+.home-kicker,
+.home-date {
+  color: var(--muted);
+}
+.home-tool-icon,
+.home-tone-gold .home-tool-icon,
+.home-tone-violet .home-tool-icon,
+.home-tone-mint .home-tool-icon {
+  color: var(--muted);
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+.home-tool small,
+.home-step small,
+.home-receipt small,
+.home-access p {
+  font-size: 12px;
+}
+.home-tool:hover {
+  transform: none;
+  border-color: var(--border);
+  background: var(--surface-alt);
+}
+.home-access {
+  background: var(--surface);
+}
+.home-access > strong,
+.home-access-tier,
+.home-access-top {
+  color: var(--text);
+}
+.home-step-marker.is-complete {
+  color: var(--muted);
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+.home-setup-progress .is-complete {
+  background: var(--border);
+}
+.home-heading h1,
+.games-heading h1 {
+  font-size: 28px;
+  letter-spacing: -0.8px;
+}
+.home-greeting {
+  display: none;
+}
+.home-shortcut-icon,
+.home-icon-badge,
+.home-receipt-icon,
+.games-help-icon {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--muted);
+  border-radius: 8px;
+}
+.home-hero-foot,
+.home-eyebrow,
+.home-footer,
+.home-access-top,
+.home-game-type,
+.home-shortcut-icon,
+.games-ui-button,
+.games-edition-label,
+.home-access-tier {
+  color: var(--muted);
+}
+.home-hero-foot {
+  color: var(--on-art);
+}
+.home-hero h2,
+.home-hero p {
+  color: var(--on-art);
+}
+.home-hero-secondary {
+  color: var(--on-art);
+}
+.home-shortcut-title,
+.home-setup h2 {
+  font-size: 14px;
+}
+.home-description,
+.games-description,
+.home-heading p,
+.games-heading p {
+  font-size: 13px;
+}
+.home-game-picker:hover,
+.home-shortcut:hover,
+.games-edition-card:hover,
+.catalog-card:hover,
+.world-card:hover,
+.profile-choice:hover,
+.sidebar-brand:hover .sidebar-wordmark {
+  transform: none;
+  translate: none;
+  filter: none;
+}
+.games-ui-button,
+.games-auras-button {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+.games-ui-button:hover,
+.games-auras-button:hover {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+.games-filters > button {
+  font-size: 12px;
+  min-height: 32px;
+  padding: var(--space-2) var(--space-3);
+}
+.games-search > .ui-input {
+  font-size: 13px;
+  padding: var(--space-2) var(--space-8);
+}
+.games-card-actions > button {
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  font-size: 13px;
+  gap: var(--space-2);
+}
+.games-card-content {
+  padding: var(--space-5) var(--space-5) 0;
+}
+.games-install-summary {
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+}
+.games-install-summary dt,
+.games-folder-status,
+.games-card-footer,
+.games-card-footer > button {
+  font-size: 12px;
+}
+.games-card-footer {
+  padding: var(--space-3) 0;
+  margin-top: var(--space-4);
+}
+.games-caption {
+  font-size: 12px;
+}
+.games-caption > span:last-child {
+  font-size: 11px;
+}
+.games-edition-label {
+  color: var(--on-art);
+  background: oklch(from var(--scrim) l c h / 0.5);
+  border-color: oklch(from var(--on-art) l c h / 0.16);
+}
+.home-enter,
+.games-enter,
+.reveal-item {
+  animation-duration: 160ms;
+  animation-delay: 0ms;
+}
+.orbit-middle,
+.floating-tag,
+.games-folder-spinner,
+.animate-spin {
+  animation: none;
+}
+.splash-enter::after {
+  display: none;
+}
+.splash-capabilities,
+.splash-eyebrow {
+  color: var(--muted);
+}
+.splash-content h1 span {
+  color: inherit;
+}
+.splash-copy h1,
+.splash-copy .splash-heading-ru {
+  font-size: clamp(40px, 5vw, 76px);
+  margin-top: var(--space-6);
+  letter-spacing: -0.055em;
+}
+.splash-copy > p {
+  max-width: 416px;
+  margin-top: var(--space-6);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.splash-enter {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.catalog-art > img,
+.world-art-image,
+.home-hero-art,
+.games-art {
+  transition:
+    opacity 160ms,
+    transform 160ms;
+}
+.catalog-card:hover .catalog-art > img,
+.games-edition-card:hover .games-art,
+.world-card:hover .world-art-image {
+  transform: none;
+}
+.catalog-body p,
+.package-panel > p {
+  font-size: 13px;
+}
+.catalog-footer,
+.package-unpublished,
+.package-version span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.profile-choice {
+  min-height: 64px;
+}
+.profile-choice.selected {
+  border-color: var(--accent);
+  background: var(--surface-alt);
+}
+.profile-choice > .app-icon {
+  color: var(--muted);
+}
+.home-hero .home-primary > .app-icon,
+.hub-button-gold > .app-icon {
+  color: currentColor;
+}
+[data-sonner-toast] {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+[data-sonner-toast] [data-description] {
+  color: var(--muted) !important;
+}
+[data-sonner-toast] [data-close-button] {
+  color: var(--muted);
+  background: var(--surface);
+  border-color: var(--border);
+}
+[cmdk-item] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+@media (max-width: 900px) {
+  .topnav-text-link {
+    display: none;
+  }
+  .hub-topnav,
+  .page-view {
+    padding-inline: var(--space-4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}

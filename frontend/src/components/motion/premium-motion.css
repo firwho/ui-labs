@@ -1,0 +1,152 @@
+.fh-home .premium-goo {
+  display: inline-grid;
+  vertical-align: top;
+  max-width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--transparent);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transform: none;
+}
+.fh-home .premium-goo:hover {
+  background: var(--transparent);
+}
+.premium-goo-stack {
+  display: grid;
+  min-width: 0;
+}
+.premium-goo-stack > span {
+  grid-area: 1 / 1;
+  overflow-wrap: anywhere;
+}
+.premium-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.premium-compare {
+  margin: var(--space-5) 0 0;
+  min-width: 0;
+}
+.premium-compare figcaption {
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-2);
+}
+.premium-compare-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  touch-action: pan-y;
+}
+.premium-compare-stage > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.premium-compare-stage > p {
+  padding: var(--space-4);
+  color: var(--muted);
+}
+.premium-compare-edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.premium-compare-edge path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.premium-compare-handle {
+  position: absolute;
+  top: 50%;
+  left: clamp(16px, var(--compare-split), calc(100% - 16px));
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  pointer-events: none;
+}
+.premium-compare-control {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.premium-compare-control input {
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--accent);
+  cursor: ew-resize;
+}
+.premium-faq {
+  min-width: 0;
+}
+.premium-faq-row {
+  border-bottom: 1px solid var(--border);
+}
+.premium-faq-row > button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  background: var(--transparent);
+  border: 0;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transform: none;
+}
+.premium-faq-row > button > span:first-child {
+  min-width: 0;
+  padding-right: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.premium-faq-row > button > span:last-child {
+  flex-shrink: 0;
+}
+.premium-faq-answer {
+  overflow: hidden;
+}
+.premium-faq-answer > div {
+  padding: 0 var(--space-3) var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+.premium-faq button:focus-visible,
+.premium-goo:focus-visible,
+.premium-compare input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .premium-goo-stack {
+    filter: none !important;
+  }
+}

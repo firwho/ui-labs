@@ -1,0 +1,52 @@
+.sidebar-brand .sidebar-wordmark,
+.splash-brand .splash-wordmark {
+  max-width: 100%;
+  object-fit: contain;
+  filter: none;
+}
+.sidebar-brand .sidebar-wordmark {
+  width: 150px;
+  height: 80px;
+}
+.sidebar-brand {
+  padding-block: 4px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.splash-brand {
+  margin-top: 0;
+  padding-block: 12px;
+}
+.splash-brand .splash-wordmark {
+  width: 180px;
+  height: auto;
+}
+.splash-screen {
+  overflow-y: auto;
+}
+.splash-logo-core .splash-symbol {
+  width: min(160px, 100%);
+  max-height: 100%;
+  object-fit: contain;
+}
+.sidebar-brand .sidebar-symbol {
+  display: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+[data-collapsed="true"] .sidebar-brand {
+  justify-content: center;
+}
+[data-collapsed="true"] .sidebar-brand .sidebar-wordmark {
+  display: none;
+}
+[data-collapsed="true"] .sidebar-brand .sidebar-symbol {
+  display: block;
+}
+@media (max-width: 959px) {
+  .sidebar-brand .sidebar-wordmark { display: none; }
+  .sidebar-brand .sidebar-symbol { display: block; }
+  .sidebar-brand { justify-content: center; }
+}

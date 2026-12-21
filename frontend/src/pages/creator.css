@@ -1,0 +1,148 @@
+.creator-page,
+.creator-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+.creator-panel {
+  border: 1px solid var(--tile-line);
+  border-radius: 14px;
+  background: var(--tile);
+  padding: 20px;
+  color: var(--text);
+}
+.creator-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(115deg, var(--tint), var(--tile) 80%);
+}
+.creator-hero .creator-emblem {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  font-size: 28px;
+}
+.creator-page h1,
+.creator-page h2 {
+  margin: 0;
+  color: var(--text);
+  font: 750 20px/1.2 var(--font-heading);
+  letter-spacing: -0.025em;
+}
+.creator-page h1 {
+  font-size: 30px;
+}
+.creator-panel p,
+.creator-inside dt,
+.creator-section-title small {
+  color: var(--meta);
+  line-height: 1.55;
+  margin: 0;
+}
+.creator-summary p {
+  margin-top: 5px;
+}
+.creator-links,
+.creator-tags,
+.creator-section-title,
+.creator-link,
+.creator-favorite,
+.creator-catalog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.creator-links,
+.creator-tags,
+.creator-section-title {
+  flex-wrap: wrap;
+}
+.creator-links,
+.creator-inside dl {
+  margin: 12px 0 0;
+}
+.creator-section-title {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.creator-link,
+.creator-favorite,
+.creator-catalog {
+  color: var(--violet);
+  font-weight: 600;
+  text-decoration: none;
+}
+.creator-link,
+.creator-favorite,
+.creator-tags span {
+  padding: 8px 11px;
+  background: var(--tint);
+  border-radius: 9px;
+  font-size: 13px;
+  border: 1px solid var(--tile-line);
+}
+.creator-favorite {
+  min-height: 40px;
+  justify-self: start;
+}
+.creator-favorite[aria-pressed="true"] svg {
+  color: var(--pink);
+  fill: currentColor;
+}
+.creator-link:hover,
+.creator-favorite:hover {
+  border-color: var(--violet);
+}
+.creator-catalog:hover {
+  text-decoration: underline;
+}
+.creator-overview section + section {
+  padding-top: 16px;
+  border-top: 1px solid var(--tile-line);
+}
+.creator-inside dl > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  line-height: 1.55;
+  padding: 8px 0;
+}
+.creator-inside dd {
+  margin: 0;
+}
+.creator-tags span {
+  padding: 4px 8px;
+}
+@container (max-width:740px) {
+  .creator-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 16px;
+  }
+  .creator-hero .creator-emblem {
+    grid-row: span 2;
+    align-self: start;
+  }
+  .creator-favorite {
+    grid-column: 2;
+  }
+}
+@container (max-width:440px) {
+  .creator-panel {
+    padding: 14px;
+  }
+  .creator-hero .creator-emblem {
+    width: 60px;
+    height: 60px;
+    grid-row: auto;
+  }
+  .creator-favorite {
+    grid-column: 1/-1;
+  }
+  .creator-inside dl > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

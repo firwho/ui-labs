@@ -1,0 +1,857 @@
+/* Hallmark · v2.0.0 · redesign: full · shape: app screen · theme: brand · scope: app */
+/* Critique: move selection beside the working preview; flatten nested panels and keep release actions attached to the selected content. */
+.installation-page,
+.aura-library {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  display: grid;
+  gap: var(--space-6);
+  container-type: inline-size;
+  container-name: catalog;
+}
+.catalog-page-heading,
+.aura-edition-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--border);
+}
+.catalog-page-heading h1,
+.aura-edition-title h1 {
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+.catalog-page-heading p,
+.aura-edition-title p {
+  margin-top: var(--space-2);
+  max-width: 600px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.install-workbench,
+.aura-library-workbench {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-7);
+}
+.install-edition-index,
+.aura-class-index {
+  min-width: 0;
+  padding-right: var(--space-5);
+  border-right: 1px solid var(--border);
+}
+.install-step-heading,
+.aura-class-index > h2 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.install-step-heading h2,
+.aura-class-index > h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.install-step-heading small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.install-editions {
+  display: grid;
+  gap: var(--space-1);
+}
+.install-editions > button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-2);
+  border-radius: 5px;
+  border: 1px solid var(--transparent);
+  text-align: left;
+  color: var(--muted);
+  background: var(--transparent);
+}
+.install-editions > button > img {
+  width: 32px;
+  height: 36px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.install-editions > button > span:first-of-type {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+}
+.install-editions strong {
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.install-editions small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.install-editions .selection-dot {
+  display: none;
+}
+.install-editions > button[aria-pressed="true"],
+.aura-class-rail > button[aria-pressed="true"] {
+  border-color: var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.install-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+  gap: var(--space-7);
+  align-items: start;
+}
+.install-step {
+  min-width: 0;
+}
+.install-styles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.install-style {
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+}
+.install-style[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.install-style-screenshot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  object-position: center;
+  border-bottom: 1px solid var(--border);
+}
+.install-styles + .hub-button {
+  margin-top: var(--space-3);
+}
+.install-style-body {
+  padding: var(--space-4);
+}
+.install-style-body > div {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+.install-style h3,
+.install-summary h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.install-selected {
+  font-size: 11px;
+  color: var(--accent);
+}
+.install-style p {
+  margin: var(--space-3) 0 var(--space-4);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.install-style small {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.style-schematic {
+  height: 180px;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  --preview-panel: var(--surface-alt);
+  --preview-bar: var(--muted);
+  --preview-line: var(--border);
+}
+.style-color {
+  --preview-bar: var(--accent);
+  --preview-panel: var(--surface-alt);
+}
+.schematic-top {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-6);
+}
+.schematic-top i {
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--preview-line);
+}
+.schematic-top i:first-child {
+  width: 64px;
+}
+.schematic-scene {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  justify-content: center;
+}
+.schematic-party {
+  display: grid;
+  gap: var(--space-1);
+  width: 44px;
+}
+.schematic-party i {
+  height: 8px;
+  background: var(--preview-bar);
+  opacity: 0.8;
+  border-radius: 2px;
+}
+.schematic-party i:nth-child(2n) {
+  opacity: 0.45;
+}
+.schematic-target {
+  display: grid;
+  gap: var(--space-2);
+  flex: 1;
+  max-width: 120px;
+}
+.schematic-target i {
+  height: 16px;
+  background: var(--preview-panel);
+  border: 1px solid var(--preview-line);
+  border-left: 4px solid var(--preview-bar);
+  border-radius: 2px;
+}
+.schematic-target i:last-child {
+  height: 8px;
+  width: 75%;
+}
+.schematic-actions {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: center;
+  margin-top: var(--space-6);
+}
+.schematic-actions i {
+  height: 16px;
+  width: 16px;
+  background: var(--preview-panel);
+  border: 1px solid var(--preview-line);
+  border-radius: 2px;
+}
+.schematic-actions i:nth-child(3n) {
+  background: var(--preview-bar);
+}
+.install-guidance {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-5);
+  margin-top: var(--space-6);
+}
+.install-guidance h3,
+.aura-detail-body h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+.install-guidance p {
+  margin-top: var(--space-2);
+  max-width: 600px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.install-summary {
+  min-width: 0;
+  padding-left: var(--space-6);
+  border-left: 1px solid var(--border);
+}
+.install-summary-art {
+  display: grid;
+  gap: var(--space-3);
+}
+.install-summary-art img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 5px;
+}
+.install-summary-art > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.install-summary-body {
+  display: grid;
+  align-items: start;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+}
+.install-summary-body .install-step-heading {
+  margin-bottom: 0;
+}
+.install-summary-body h3 {
+  margin-bottom: var(--space-2);
+}
+.install-summary label {
+  color: var(--muted);
+  font-size: 12px;
+}
+.install-folder {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.install-folder-button {
+  justify-content: center;
+}
+.install-release {
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-2);
+  padding-top: var(--space-5);
+}
+.install-release .package-option,
+.aura-package-info .package-option {
+  flex-direction: column;
+  align-items: stretch;
+  padding-inline: 0;
+  border-inline: 0;
+  border-radius: 0;
+  background: var(--transparent);
+}
+.install-release .package-version,
+.aura-package-info .package-version {
+  min-width: 0;
+}
+.install-related {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-top: 1px solid var(--border);
+  padding-block: var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+}
+.aura-edition-tabs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+.aura-edition-tabs button {
+  display: flex;
+  align-items: center;
+  flex: 1 0 auto;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-bottom: 2px solid var(--transparent);
+  color: var(--muted);
+  font-size: 12px;
+}
+.aura-edition-tabs img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.aura-edition-tabs button[aria-current] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.aura-edition-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.aura-edition-title > img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.aura-edition-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex-shrink: 0;
+}
+.aura-edition-meta > span {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: 11px;
+}
+.aura-edition-meta strong {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text);
+}
+.aura-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+.aura-search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 100%;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  background: var(--background);
+}
+.aura-search input {
+  min-width: 0;
+  width: 100%;
+  color: var(--text);
+  background: var(--transparent);
+  font-size: 12px;
+}
+.aura-toolbar > .hub-button {
+  min-height: 28px;
+  font-size: 11px;
+  padding: var(--space-1) var(--space-2);
+}
+.aura-class-rail {
+  display: grid;
+  gap: var(--space-1);
+}
+.aura-class-rail > button {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-2);
+  text-align: left;
+  border: 1px solid var(--transparent);
+  border-radius: 4px;
+  color: var(--muted);
+  background: var(--transparent);
+  font-size: 12px;
+}
+.aura-class-rail img {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 3px;
+}
+.aura-class-rail [data-class="Warrior"] {
+  --class-color: oklch(0.72 0.065 66);
+}
+.aura-class-rail [data-class="Paladin"] {
+  --class-color: oklch(0.76 0.11 351);
+}
+.aura-class-rail [data-class="Hunter"] {
+  --class-color: oklch(0.8 0.1 125);
+}
+.aura-class-rail [data-class="Rogue"] {
+  --class-color: oklch(0.96 0.13 108);
+}
+.aura-class-rail [data-class="Priest"] {
+  --class-color: oklch(1 0 0);
+}
+.aura-class-rail [data-class="Shaman"] {
+  --class-color: oklch(0.55 0.19 258);
+}
+.aura-class-rail [data-class="Mage"] {
+  --class-color: oklch(0.8 0.1 221);
+}
+.aura-class-rail [data-class="Warlock"] {
+  --class-color: oklch(0.7 0.12 285);
+}
+.aura-class-rail [data-class="Druid"] {
+  --class-color: oklch(0.73 0.19 53);
+}
+.aura-class-rail [data-class="DeathKnight"] {
+  --class-color: oklch(0.55 0.18 15);
+}
+.aura-class-rail [data-class="Monk"] {
+  --class-color: oklch(0.85 0.17 163);
+}
+.aura-class-rail [data-class="DemonHunter"] {
+  --class-color: oklch(0.53 0.22 318);
+}
+.aura-class-rail [data-class="Evoker"] {
+  --class-color: oklch(0.62 0.075 171);
+}
+.aura-class-rail [data-class] > span {
+  color: var(--class-color);
+}
+:root[data-theme="light"] .aura-class-rail [data-class] > span {
+  color: oklch(from var(--class-color) min(l, 0.46) c h);
+}
+.aura-showcase-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: var(--space-6);
+  align-items: start;
+  min-width: 0;
+}
+.aura-gallery {
+  min-width: 0;
+  overflow: clip;
+}
+.aura-gallery-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.aura-gallery-heading > div > span {
+  display: none;
+}
+.aura-gallery-heading h2 {
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-size: 16px;
+  font-weight: 600;
+}
+.aura-gallery-heading > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.aura-preview-stage {
+  display: flex;
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4) var(--space-4) var(--space-10);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.aura-preview-stage img {
+  width: 100%;
+  height: 320px;
+  object-fit: contain;
+  object-position: center;
+}
+.aura-preview-stage > span {
+  position: absolute;
+  bottom: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.aura-preview-thumbnails {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding: var(--space-4) 0 var(--space-1);
+}
+.aura-preview-thumbnails button {
+  flex: 0 0 112px;
+  min-width: 0;
+  padding: var(--space-2);
+  text-align: left;
+  color: var(--muted);
+  font-size: 11px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--transparent);
+}
+.aura-preview-thumbnails button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.aura-preview-thumbnails img {
+  width: 100%;
+  height: 56px;
+  object-fit: contain;
+}
+.aura-preview-thumbnails span {
+  display: block;
+  padding-top: var(--space-2);
+}
+.aura-preview-thumbnails .aura-preview-gif-placeholder {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  color: var(--muted);
+}
+.aura-preview-empty {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8);
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.aura-preview-empty h3 {
+  font-size: 14px;
+  font-weight: 550;
+}
+.aura-preview-empty p {
+  max-width: 320px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.aura-detail {
+  min-width: 0;
+  border-left: 1px solid var(--border);
+  padding-left: var(--space-5);
+}
+.aura-detail-cover {
+  display: grid;
+  gap: var(--space-3);
+}
+.aura-detail-cover > img {
+  width: 100%;
+  height: 104px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 4px;
+}
+.aura-detail-cover span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.aura-detail-cover h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: var(--space-1);
+}
+.aura-detail-body {
+  padding-top: var(--space-6);
+}
+.aura-spec-list {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+.aura-spec-list > button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  color: var(--muted);
+  border: 1px solid var(--transparent);
+  border-radius: 4px;
+  background: var(--transparent);
+  font-size: 12px;
+}
+.aura-spec-list img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.aura-spec-list > button[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--surface-alt);
+}
+.aura-package-info {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-5);
+  margin-top: var(--space-5);
+}
+.aura-package-info p {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.aura-release-status {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: var(--space-3);
+}
+.aura-import-steps {
+  list-style: decimal;
+  border-top: 1px solid var(--border);
+  padding: var(--space-4) 0 0 var(--space-4);
+  margin-top: var(--space-5);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.aura-import-steps li + li {
+  margin-top: var(--space-2);
+}
+.dark-cards .aura-preview-stage,
+.dark-cards .aura-preview-empty {
+  background: var(--background);
+}
+.catalog-empty {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-1);
+  font-size: 12px;
+  color: var(--muted);
+}
+.ui-modal:has(.aura-preview-full) {
+  width: min(1100px, calc(100% - 40px));
+}
+.aura-preview-full img {
+  max-width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  margin: var(--space-5) auto 0;
+}
+.catalog-page button:hover {
+  color: var(--text);
+}
+.catalog-page button:focus-visible,
+.catalog-page input:focus-visible,
+.aura-preview-full button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.aura-search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@container catalog (max-width: 1100px) {
+  .install-workbench,
+  .aura-library-workbench {
+    grid-template-columns: 152px minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  .install-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .install-summary {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: var(--space-6);
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding: var(--space-6) 0 0;
+  }
+  .install-summary-body {
+    padding-top: 0;
+  }
+  .aura-showcase-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aura-detail {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-6) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .aura-detail-body {
+    padding-top: 0;
+  }
+  .aura-detail-cover > img {
+    height: 120px;
+  }
+  .aura-spec-list {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+  .aura-edition-meta {
+    display: none;
+  }
+}
+@container catalog (max-width: 650px) {
+  .catalog-page-heading,
+  .aura-edition-header {
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .catalog-page-heading h1,
+  .aura-edition-title h1 {
+    font-size: 20px;
+  }
+  .install-workbench,
+  .aura-library-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .install-edition-index,
+  .aura-class-index {
+    padding-right: 0;
+    border-right: 0;
+  }
+  .install-editions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aura-class-rail {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+  }
+  .aura-class-rail > button {
+    flex-shrink: 0;
+  }
+  .aura-toolbar {
+    flex-wrap: nowrap;
+  }
+  .aura-search {
+    flex-basis: auto;
+  }
+  .aura-edition-title > img {
+    width: 44px;
+    height: 44px;
+  }
+  .aura-edition-title {
+    gap: var(--space-3);
+  }
+  .install-summary,
+  .aura-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .install-summary-art img,
+  .aura-detail-cover > img {
+    height: 140px;
+  }
+  .aura-preview-stage img {
+    height: 280px;
+  }
+}
+@container catalog (max-width: 420px) {
+  .install-styles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog-page-heading {
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog-page *,
+  .catalog-page *::before,
+  .catalog-page *::after {
+    animation: none;
+    transition: none;
+  }
+}

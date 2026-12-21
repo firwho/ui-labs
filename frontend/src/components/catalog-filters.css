@@ -1,0 +1,191 @@
+.catalog-filters {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cf-main,
+.cf-advanced,
+.cf-creators {
+  display: grid;
+  gap: 8px;
+  grid-template-columns:
+    minmax(0, 1.35fr) minmax(0, 1.12fr) minmax(0, 1fr)
+    minmax(0, 1.08fr) auto;
+}
+.cf-trigger,
+.cf-choice select,
+.cf-creators button,
+.cf-panel input {
+  background: var(--tile);
+  color: var(--text);
+  border: 1px solid var(--tile-line);
+  border-radius: 9px;
+  font: 550 13px/1.35 var(--font-body);
+  min-width: 0;
+  min-height: 39px;
+  padding: 8px 11px;
+}
+.cf-trigger,
+.cf-creators button,
+.cf-bottom {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+}
+.cf-trigger {
+  white-space: nowrap;
+}
+.cf-trigger b {
+  color: var(--violet);
+  font-size: 12px;
+}
+.cf-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.cf-trigger:last-child,
+.cf-clear {
+  color: var(--violet);
+}
+.cf-choice {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+.cf-choice select {
+  --field-border: var(--tile-line);
+  width: 100%;
+  padding-right: 29px;
+  appearance: none;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.cf-choice svg {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  color: var(--meta);
+}
+.cf-choice select:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.cf-choice select:enabled:hover,
+.cf-trigger:hover,
+.cf-creators button:hover {
+  --field-border: var(--violet);
+  border-color: var(--violet);
+}
+.cf-trigger[aria-expanded="true"],
+.cf-creators button[aria-pressed="true"] {
+  border-color: var(--violet);
+  background: var(--tint);
+}
+.cf-panel {
+  background: var(--tint);
+  padding: 12px;
+  border-radius: 12px;
+}
+.cf-creators,
+.cf-advanced {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cf-creators button {
+  justify-content: flex-start;
+}
+.cf-creators button svg {
+  margin-left: auto;
+  color: var(--violet);
+}
+.cf-panel input {
+  width: 100%;
+}
+.cf-panel p,
+.storefront-empty p {
+  color: var(--meta);
+  font-size: 13px;
+  margin: 9px 0;
+}
+.cf-addons {
+  max-height: 225px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 3px;
+  overscroll-behavior: contain;
+}
+.cf-addons > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 175px;
+  gap: 12px;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--tile-line);
+  overflow-wrap: anywhere;
+}
+.cf-addons select {
+  min-height: 32px;
+  padding-block: 5px;
+}
+.cf-bottom {
+  flex-wrap: wrap;
+}
+.catalog-filters .catalog-selection {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.catalog-selection .cf-clear {
+  border: 0;
+  background: transparent;
+}
+.cf-bottom > .cf-choice {
+  width: 212px;
+  margin-left: auto;
+}
+.cf-bottom > .cf-choice select {
+  color: var(--meta);
+  background: transparent;
+  min-height: 32px;
+  padding-block: 4px;
+  text-align: right;
+  border: 0;
+}
+.cf-bottom option {
+  background: var(--tile);
+  color: var(--text);
+}
+@container (max-width:780px) {
+  .cf-main {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .cf-main > * {
+    grid-column: span 2;
+  }
+  .cf-main > :nth-child(4),
+  .cf-main > :last-child {
+    grid-column: span 3;
+  }
+  .cf-main > :last-child {
+    justify-content: center;
+  }
+}
+@container (max-width:600px) {
+  .cf-advanced,
+  .cf-creators,
+  .cf-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cf-main > *,
+  .cf-main > :nth-child(4) {
+    grid-column: span 1;
+  }
+  .cf-main > :last-child {
+    grid-column: 1/-1;
+  }
+  .cf-bottom > span:nth-child(2) {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
