@@ -1,6 +1,17 @@
-# UI Labs
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/src/assets/brand/ui-labs-lockup-dark-pink-1024x552.png">
+    <img src="frontend/src/assets/brand/ui-labs-lockup-light-1024x552.png" width="300" alt="UI Labs">
+  </picture>
+</p>
 
 **UI Labs** — настольный менеджер интерфейсов для World of Warcraft. В нём можно сравнить сборки, посмотреть профили для своего класса и специализации и следить за обновлениями любимых авторов.
+
+![Каталог UI Labs в тёмной теме — поиск по DPS и сборки FirwhoUI Color и Dark](docs/screenshots/catalog.png)
+
+| Страница сборки DPS Color | Профиль креатора в светлой теме |
+| :---: | :---: |
+| [![Превью интерфейса, версии игры и параметры установки DPS Color](docs/screenshots/dps-color.png)](docs/screenshots/dps-color.png) | [![Страница Kush UI со ссылками и кнопкой избранного](docs/screenshots/creator.png)](docs/screenshots/creator.png) |
 
 ## Что внутри
 
