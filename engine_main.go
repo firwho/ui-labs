@@ -54,6 +54,16 @@ func engineDispatch(a *App, method string, args []json.RawMessage) (any, error) 
 		return nil, a.LogoutDiscord()
 	case "CheckEntitlement":
 		return a.CheckEntitlement(arg(0))
+	case "CreatorMemberships":
+		var force bool
+		if len(args) > 0 {
+			_ = json.Unmarshal(args[0], &force)
+		}
+		return a.CreatorMemberships(force)
+	case "AuthorizeV1Download":
+		return a.AuthorizeV1Download(arg(0), arg(1), arg(2))
+	case "InstallV1Package":
+		return nil, a.InstallV1Package(arg(0), arg(1), arg(2))
 	case "PackageCatalog":
 		return a.PackageCatalog()
 	case "InstallerState":

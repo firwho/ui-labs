@@ -61,15 +61,6 @@ export default function TopNav() {
         )}
       </div>
       <div className="topnav-actions">
-        {activePage !== "news" && (
-          <button
-            className="topnav-text-link"
-            onClick={() => setActivePage("news")}
-          >
-            <span>{ru ? "Что нового" : "What’s new"}</span>
-            <Icon name="ArrowUpRight" />
-          </button>
-        )}
         <div className="language-switch" aria-label={ru ? "Язык" : "Language"}>
           <button
             aria-pressed={!ru}

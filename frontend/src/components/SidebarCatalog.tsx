@@ -2,15 +2,15 @@ import { useRef, useEffect, useCallback } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { ContextMenu } from "./ui";
 import { CreatorAvatar } from "./CreatorArt";
-import { creators as authors, sampleBuilds } from "../data/storefront";
+import { creators as fallbackCreators, sampleBuilds } from "../data/storefront";
 import { shortcutLabel } from "../lib/shortcuts";
-import { creators, useFavoriteCreators } from "../store/useFavoriteCreators";
+import { useFavoriteCreators } from "../store/useFavoriteCreators";
 import { goToCreator } from "../lib/creatorNavigation";
 import { useCatalogStore } from "../store/catalogStore";
 import { useShellStore } from "../store/shellStore";
 import { useUIStore } from "../store/uiStore";
 import { Icon } from "./Icon";
-import BrandLogo, { BrandSymbol } from "./BrandLogo";
+import { BrandSymbol } from "./BrandLogo";
 
 type Options = { ru: boolean; compact: boolean };
 export function CatalogHeader({ ru, compact }: Options) {
@@ -30,11 +30,7 @@ export function CatalogHeader({ ru, compact }: Options) {
         aria-label="UI Labs"
         onClick={() => setPage("home")}
       >
-        {compact ? (
-          <BrandSymbol className="sidebar-symbol" />
-        ) : (
-          <BrandLogo placement="sidebar" />
-        )}
+        <BrandSymbol className="sidebar-symbol" />
       </button>
       <button
         className="rail-toggle"
@@ -124,7 +120,9 @@ export function CatalogSearch({ ru, compact }: Options) {
 }
 
 export function FavoriteCreators({ ru, compact }: Options) {
-  const { favorites, change } = useFavoriteCreators();
+  const liveCreators = useCatalogStore((s) => s.liveCreators);
+  const authors = liveCreators ?? fallbackCreators;
+  const { creators, favorites, change } = useFavoriteCreators();
   const remove = ru ? "Убрать из избранного" : "Remove from favorites";
   const title = ru ? "Избранные креаторы" : "Favorite creators";
   const manage = ru
@@ -168,7 +166,8 @@ export function FavoriteCreators({ ru, compact }: Options) {
         </Menu.Root>
       </div>
       {favorites.map((name) => {
-        const author = authors.find((a) => a.name === name)!;
+        const author = authors.find((a) => a.name === name);
+        if (!author) return null;
         const count = author.builds.length;
         return (
           <ContextMenu
@@ -222,8 +221,11 @@ export function FavoriteCreators({ ru, compact }: Options) {
   );
 }
 
-const updates = sampleBuilds.filter((b) => b.status === "update");
 export function AvailableUpdates({ ru, compact }: Options) {
+  const liveBuilds = useCatalogStore((s) => s.liveBuilds);
+  const updates = (liveBuilds ?? sampleBuilds).filter(
+    (b) => b.status === "update",
+  );
   const setPage = useUIStore((s) => s.setActivePage);
   const title = ru ? "Есть обновления" : "Updates available";
   const badge = ru ? "Новая версия" : "New version";

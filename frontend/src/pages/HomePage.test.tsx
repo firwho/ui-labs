@@ -55,10 +55,17 @@ it.each(["Русский", "English"])(
     );
     expect(html).toContain(ru ? "Убрать Kiratank" : "Remove Kiratank");
     expect(html).toContain("Rasl UI · No ElvUI");
+    expect(html).toContain(
+      ru ? "Скрыть<b>2</b>" : "Show less<b>2</b>",
+    );
     expect(html).toContain(ru ? "Сортировка" : "Sort");
     expect(html).toContain(ru ? "Установщик в игре" : "In-game installer");
     setFilters({ resolution: "4K" });
+    useCatalogStore.setState({ expanded: false });
     const empty = renderToStaticMarkup(<HomePage />);
+    expect(empty).toContain(
+      ru ? "Ещё фильтры<b>3</b>" : "More filters<b>3</b>",
+    );
     expect(empty).toContain(ru ? "Сборки не найдены" : "No builds found");
     expect(empty).toContain(ru ? "Сбросить всё" : "Reset all");
   },

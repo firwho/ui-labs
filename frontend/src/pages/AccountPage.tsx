@@ -1,10 +1,11 @@
 import { CreatorAvatar } from "../components/CreatorArt";
-import { creators } from "../data/storefront";
-import { useState } from "react";
+import { creators as fallbackCreators } from "../data/storefront";
+import { useEffect, useState } from "react";
 import { Icon } from "../components/Icon";
 import { sampleMemberships } from "../data/creatorMemberships";
-import { nativeAvailable } from "../platform/desktop";
-import { selectCreator } from "../store/catalogStore";
+import type { V1Membership } from "../lib/v1Api";
+import { CreatorMemberships, nativeAvailable } from "../platform/desktop";
+import { selectCreator, useCatalogStore } from "../store/catalogStore";
 import { useUIStore } from "../store/uiStore";
 import "./home.css";
 import "./account.css";
@@ -159,33 +160,140 @@ function DiscordAccount({ ru }: { ru: boolean }) {
 
 function CreatorServers({ ru }: { ru: boolean }) {
   const setPage = useUIStore((s) => s.setActivePage);
+  const connected = useUIStore((s) => s.profile.connected);
+  const checkedAt = useUIStore((s) => s.profile.checkedAt);
+  const liveCreators = useCatalogStore((s) => s.liveCreators);
+  const creators = liveCreators ?? fallbackCreators;
+  const [liveMemberships, setLiveMemberships] = useState<
+    V1Membership[] | null
+  >(null);
+  const [needsGuildsScope, setNeedsGuildsScope] = useState(false);
+
+  useEffect(() => {
+    if (!nativeAvailable() || !connected) {
+      setLiveMemberships(null);
+      setNeedsGuildsScope(false);
+      return;
+    }
+    let cancelled = false;
+    void CreatorMemberships(false)
+      .then((res) => {
+        if (cancelled) return;
+        setNeedsGuildsScope(res.needsGuildsScope === true);
+        setLiveMemberships(
+          Array.isArray(res.memberships) && res.memberships.length > 0
+            ? res.memberships
+            : null,
+        );
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLiveMemberships(null);
+          setNeedsGuildsScope(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [connected, checkedAt]);
+
   const showBuilds = (creator: string) => {
     selectCreator(creator);
     setPage("home");
   };
+  const usingLive = liveMemberships !== null;
   return (
     <section className="creator-servers" aria-labelledby="creator-heading">
       <div className="creator-heading">
         <h2 id="creator-heading">
           {ru ? "Серверы авторов" : "Creator servers"}
         </h2>
-        <span>{ru ? "Демо-данные" : "Sample data"}</span>
+        {!usingLive && <span>{ru ? "Демо-данные" : "Sample data"}</span>}
       </div>
-      <p>
-        {ru
-          ? "Серверы и роли показаны для примера. Они не влияют на доступ к загрузкам."
-          : "These sample servers and roles do not affect download access."}
-      </p>
-      <ul className="creator-list">
+      {needsGuildsScope && (
+        <p className="discord-notice" role="status">
+          {ru
+            ? "Войдите через Discord заново, чтобы разрешить чтение списка серверов."
+            : "Reconnect Discord to allow reading your server list."}
+        </p>
+      )}
+      {!usingLive && (
+        <p>
+          {ru
+            ? "Серверы и роли показаны для примера. Они не влияют на доступ к загрузкам."
+            : "These sample servers and roles do not affect download access."}
+        </p>
+      )}
+      {usingLive ? (
+        <ul className="creator-list">
+          {liveMemberships.map((entry) => {
+            const author = creators.find((c) => c.id === entry.creatorId);
+            return (
+              <li key={entry.guildId} className="creator-row">
+                <div className="creator-identity">
+                  {author && (
+                    <CreatorAvatar
+                      className="creator-emblem"
+                      author={author}
+                      ru={ru}
+                    />
+                  )}
+                  <div>
+                    <h3>{entry.serverName}</h3>
+                    <p>
+                      {ru ? "Автор" : "Creator"} · {entry.creatorName}
+                    </p>
+                  </div>
+                </div>
+                <div className="creator-access">
+                  {entry.matchedRoles.length ? (
+                    <ul
+                      className="creator-roles"
+                      aria-label={
+                        ru
+                          ? "Роли на сервере " + entry.serverName
+                          : "Roles on " + entry.serverName
+                      }
+                    >
+                      {entry.matchedRoles.map((role) => (
+                        <li key={role.id}>{role.name}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span className="creator-missing">
+                      <Icon name="Info" size={17} />
+                      {ru ? "Роль не назначена" : "No role assigned"}
+                    </span>
+                  )}
+                </div>
+                <button
+                  onClick={() => showBuilds(entry.creatorName)}
+                  aria-label={
+                    (ru ? "Сборки автора " : "Builds by ") + entry.creatorName
+                  }
+                >
+                  {ru ? "Сборки" : "Builds"}
+                  <Icon name="ArrowRight" size={17} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <ul className="creator-list">
         {sampleMemberships.map(
-          ({ creator, server, roles, requiredTier, restrictedBuild }) => (
+          ({ creator, server, roles, requiredTier, restrictedBuild }) => {
+            const author = creators.find((c) => c.name === creator);
+            return (
             <li key={creator} className="creator-row">
               <div className="creator-identity">
-                <CreatorAvatar
-                  className="creator-emblem"
-                  author={creators.find((c) => c.name === creator)!}
-                  ru={ru}
-                />
+                {author && (
+                  <CreatorAvatar
+                    className="creator-emblem"
+                    author={author}
+                    ru={ru}
+                  />
+                )}
                 <div>
                   <h3>{server}</h3>
                   <p>
@@ -233,9 +341,11 @@ function CreatorServers({ ru }: { ru: boolean }) {
                 <Icon name="ArrowRight" size={17} />
               </button>
             </li>
-          ),
+            );
+          },
         )}
       </ul>
+      )}
     </section>
   );
 }

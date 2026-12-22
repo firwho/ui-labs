@@ -425,13 +425,21 @@ const records: CreatorRecord[] = [
       "DPS-интерфейсы Color и Dark",
       "Color and Dark DPS layouts",
     ),
-    methods: [],
+    methods: ["subscription", "Boosty", "Twitch"],
     name: "FirwhoUI",
     initials: "F",
     tint: "#552080",
     sourceUrl: null,
     avatar: projectArt(logo),
-    links: { patreon: null, boosty: null, discord: null, twitch: null },
+    links: {
+      patreon: null,
+      boosty: "https://boosty.to/firwhoui",
+      discord: "https://discord.gg/firwho",
+      twitch: "https://www.twitch.tv/firwho",
+    },
+    networks: {
+      youtube: "https://www.youtube.com/@firwho",
+    },
     access: copy(
       "Доступ определяется ролью в Discord.",
       "Access depends on the Discord role.",

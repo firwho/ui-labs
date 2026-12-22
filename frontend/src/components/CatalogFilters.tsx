@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { games } from "../data/mockData";
 import { auraClasses } from "../data/auraClasses";
-import { creators, sampleBuilds } from "../data/storefront";
+import {
+  creators as fallbackCreators,
+  sampleBuilds,
+} from "../data/storefront";
 import {
   profileSpecs,
   type AddonMode,
@@ -16,9 +19,6 @@ import { CreatorAvatar } from "./CreatorArt";
 import { Icon } from "./Icon";
 import "./catalog-filters.css";
 
-const addons = [...new Set(sampleBuilds.flatMap((b) => b.addons))].sort(
-  (a, b) => (a === "ElvUI" ? -1 : b === "ElvUI" ? 1 : a.localeCompare(b)),
-);
 type Option = [string, string];
 type Field =
   | "role"
@@ -60,7 +60,22 @@ function Choice({
   );
 }
 export function CatalogFilters({ ru }: { ru: boolean }) {
-  const { filters: f, query, edition, expanded } = useCatalogStore();
+  const {
+    filters: f,
+    query,
+    edition,
+    expanded,
+    liveCreators,
+    liveBuilds,
+  } = useCatalogStore();
+  const creators = liveCreators ?? fallbackCreators;
+  const addons = useMemo(
+    () =>
+      [...new Set((liveBuilds ?? sampleBuilds).flatMap((b) => b.addons))].sort(
+        (a, b) => (a === "ElvUI" ? -1 : b === "ElvUI" ? 1 : a.localeCompare(b)),
+      ),
+    [liveBuilds],
+  );
   const [panel, setPanel] = useState<"creators" | "addons" | null>(null);
   const [needle, setNeedle] = useState("");
   const t = (r: string, en: string) => (ru ? r : en);
@@ -183,6 +198,16 @@ export function CatalogFilters({ ru }: { ru: boolean }) {
   );
   const creatorLabel = t("Креаторы", "Creators");
   const addonLabel = t("Аддоны", "Addons");
+  const advancedCount = (
+    [
+      "classId",
+      "spec",
+      "resolution",
+      "design",
+      "access",
+      "installer",
+    ] as const
+  ).filter((id) => Boolean(f[id])).length;
   function trigger(id: "creators" | "addons", label: string, count: number) {
     return (
       <button
@@ -235,6 +260,7 @@ export function CatalogFilters({ ru }: { ru: boolean }) {
           {expanded
             ? t("Скрыть", "Show less")
             : t("Ещё фильтры", "More filters")}
+          {advancedCount > 0 && <b>{advancedCount}</b>}
         </button>
       </div>
       {panel === "creators" && (

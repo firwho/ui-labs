@@ -409,7 +409,7 @@ func (a *App) BeginDiscordLogin() (string, error) {
 	})
 	go func() { _ = server.Serve(listener) }()
 	challenge := sha256.Sum256([]byte(verifier))
-	query := url.Values{"client_id": {discordClientID}, "redirect_uri": {discordRedirectURL}, "response_type": {"code"}, "scope": {"identify guilds.members.read"}, "state": {state}, "code_challenge": {base64.RawURLEncoding.EncodeToString(challenge[:])}, "code_challenge_method": {"S256"}}
+	query := url.Values{"client_id": {discordClientID}, "redirect_uri": {discordRedirectURL}, "response_type": {"code"}, "scope": {"identify guilds guilds.members.read"}, "state": {state}, "code_challenge": {base64.RawURLEncoding.EncodeToString(challenge[:])}, "code_challenge_method": {"S256"}}
 	authURL := "https://discord.com/oauth2/authorize?" + query.Encode()
 	if a.ctx != nil {
 		runtime.BrowserOpenURL(a.ctx, authURL)

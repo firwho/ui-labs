@@ -1,11 +1,15 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import BuildGrid from "../components/BuildGrid";
 import { canOpenPage } from "../lib/shortcuts";
 import { Icon } from "../components/Icon";
 import { CatalogFilters, CatalogSort } from "../components/CatalogFilters";
 import { filterBuilds, sampleBuilds } from "../data/storefront";
 import { useUIStore } from "../store/uiStore";
-import { useCatalogStore, resetCatalog } from "../store/catalogStore";
+import {
+  useCatalogStore,
+  resetCatalog,
+  loadLiveCatalog,
+} from "../store/catalogStore";
 import "./home.css";
 
 export default function HomePage() {
@@ -13,7 +17,11 @@ export default function HomePage() {
   const guest = useUIStore((s) => s.authReady && !s.profile.connected);
   const pending = useUIStore((s) => s.profile.loginPending);
   const setActivePage = useUIStore((s) => s.setActivePage);
-  const { query, edition, filters } = useCatalogStore();
+  const { query, edition, filters, liveBuilds } = useCatalogStore();
+  const catalogBuilds = liveBuilds ?? sampleBuilds;
+  useEffect(() => {
+    void loadLiveCatalog();
+  }, []);
   const catalog = useRef<HTMLDivElement>(null);
   const previous = useRef({ query, edition, filters });
   useLayoutEffect(() => {
@@ -26,7 +34,7 @@ export default function HomePage() {
       previous.current = { query, edition, filters };
     }
   }, [query, edition, filters]);
-  const results = filterBuilds(sampleBuilds, query, edition, filters);
+  const results = filterBuilds(catalogBuilds, query, edition, filters);
   const subscribed = useUIStore(
     (s) => s.profile.verified && s.profile.subscribed,
   );
@@ -87,10 +95,16 @@ export default function HomePage() {
       <div className="storefront-summary cf-bottom">
         <span role="status">
           {ru ? "Найдено" : "Found"} {results.length} {ru ? "из" : "of"}{" "}
-          {sampleBuilds.length}
+          {catalogBuilds.length}
         </span>
         <span>
-          {ru ? "Сборки и статусы для примера" : "Sample builds and statuses"}
+          {liveBuilds
+            ? ru
+              ? "Каталог UI Labs"
+              : "UI Labs catalog"
+            : ru
+              ? "Сборки и статусы для примера"
+              : "Sample builds and statuses"}
         </span>
         <CatalogSort ru={ru} />
       </div>

@@ -151,6 +151,8 @@ describe("sidebar", () => {
       expect(html).toContain('type="search"');
       expect(html).toContain("Ctrl+K");
       expect(html).not.toContain("Все версии WoW");
+      expect(html).toContain('class="sidebar-symbol"');
+      expect(html).not.toContain("sidebar-wordmark");
       expect(html).toContain("Убрать из избранного · FirwhoUI");
       expect(html).toContain("Избранные креаторы");
       expect(html).toContain("Rasl · 2");
@@ -180,6 +182,20 @@ describe("sidebar", () => {
     expect(compact).toContain('aria-label="Manage favorite creators"');
     expect(compact).not.toContain('type="search"');
     expect(compact).toContain('aria-label="Kiratank · 1"');
+  });
+
+  it("shows real connection status instead of always labeling connected users as subscribers", () => {
+    Object.assign(view.profile, {
+      connected: true,
+      username: "Guest",
+      verified: false,
+      subscribed: false,
+    });
+    expect(sidebar()).toContain("Подключён");
+    expect(sidebar()).not.toContain("Подписчик");
+    view.profile.verified = true;
+    expect(sidebar()).toContain("Нет роли");
+    expect(sidebar()).not.toContain("Подписчик");
   });
 
   it("shows a real task only for an authorized profile and while active", () => {

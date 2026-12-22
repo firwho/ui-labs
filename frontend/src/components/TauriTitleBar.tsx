@@ -8,32 +8,19 @@ import { toast } from "sonner";
 import { shortcutLabel } from "../lib/shortcuts";
 export default function TauriTitleBar() {
   const ru = useUIStore((s) => s.language) === "Русский";
-  const { sidebarCollapsed, toggleSidebar, resolvedTheme, setTheme } =
-    useShellStore();
+  const { resolvedTheme, setTheme } = useShellStore();
   const action = (fn: () => Promise<void>) => {
     if (nativeAvailable())
-      void fn().catch(() => toast.error("Не удалось изменить состояние окна"));
+      void fn().catch(() =>
+        toast.error(
+          ru
+            ? "Не удалось изменить состояние окна"
+            : "Could not change window state",
+        ),
+      );
   };
   return (
     <header className="titlebar flex h-14 shrink-0 items-center gap-2 px-4">
-      <Tooltip label={`Свернуть панель · ${shortcutLabel("B")}`}>
-        <button
-          className="shell-icon"
-          aria-label={
-            ru
-              ? sidebarCollapsed
-                ? "Развернуть боковую панель"
-                : "Свернуть боковую панель"
-              : sidebarCollapsed
-                ? "Expand sidebar"
-                : "Collapse sidebar"
-          }
-          aria-controls="app-navigation"
-          onClick={toggleSidebar}
-        >
-          <Icon name="PanelLeft" />
-        </button>
-      </Tooltip>
       <div
         data-tauri-drag-region
         className="drag-region self-stretch flex-1"
@@ -43,7 +30,9 @@ export default function TauriTitleBar() {
         }}
         onDoubleClick={() => action(() => getCurrentWindow().toggleMaximize())}
       />
-      <Tooltip label={`Сменить тему · ${shortcutLabel("Shift+L")}`}>
+      <Tooltip
+        label={`${ru ? "Сменить тему" : "Change theme"} · ${shortcutLabel("Shift+L")}`}
+      >
         <button
           className="shell-icon"
           aria-label={ru ? "Сменить тему" : "Change theme"}

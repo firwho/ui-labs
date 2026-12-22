@@ -20,7 +20,7 @@ export function BrandSymbol({ className }: { className: string }) {
       className={className}
       src={icon}
       srcSet={`${icon} 64w, ${large} 256w`}
-      sizes={className === "sidebar-symbol" ? "40px" : "160px"}
+      sizes={className === "sidebar-symbol" ? "48px" : "160px"}
       alt=""
     />
   );

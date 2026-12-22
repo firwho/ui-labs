@@ -142,7 +142,17 @@ export default function Sidebar() {
       ? "Войти через Discord"
       : "Sign in with Discord";
   const user = profile.username || account;
-  const subtitle = ru ? "Подписчик" : "Subscriber";
+  const subtitle = access
+    ? ru
+      ? "Подписчик"
+      : "Subscriber"
+    : profile.verified
+      ? ru
+        ? "Нет роли"
+        : "No role"
+      : ru
+        ? "Подключён"
+        : "Connected";
   return (
     <ContextMenu
       items={[

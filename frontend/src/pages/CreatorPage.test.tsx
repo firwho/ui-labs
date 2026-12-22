@@ -26,6 +26,17 @@ vi.mock("../store/uiStore", () => ({
 vi.mock("../store/shellStore", () => ({
   useShellStore: (select: (state: typeof view) => unknown) => select(view),
 }));
+vi.mock(import("../store/catalogStore"), async (original) => {
+  const actual = await original();
+  const store = actual.useCatalogStore;
+  type State = ReturnType<typeof store.getState>;
+  const read = (select?: (s: State) => unknown) =>
+    select ? select(store.getState()) : store.getState();
+  return {
+    ...actual,
+    useCatalogStore: Object.assign(read, store) as typeof store,
+  };
+});
 vi.mock("../platform/desktop", () => ({ nativeAvailable: () => view.native }));
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: view.open }));
 const render = (author: Creator) =>

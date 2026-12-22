@@ -1,7 +1,12 @@
 import type { PageKey } from "../types";
 import { defaults, type Filters } from "../data/catalogFilters";
 import { create } from "zustand";
-import { sampleBuilds, type CatalogBuild } from "../data/storefront";
+import {
+  sampleBuilds,
+  type CatalogBuild,
+  type Creator,
+} from "../data/storefront";
+import { API_BASE_URL, loadV1Catalog } from "../lib/v1Api";
 
 // In-memory navigation only. Keep the catalog filters while viewing a build.
 type Location = {
@@ -19,6 +24,9 @@ export const useCatalogStore = create<
     expanded: boolean;
     query: string;
     edition: string;
+    liveCreators: Creator[] | null;
+    liveBuilds: CatalogBuild[] | null;
+    liveLoaded: boolean;
   }
 >(() => ({
   source: "home",
@@ -31,7 +39,31 @@ export const useCatalogStore = create<
   edition: "all",
   selected: sampleBuilds[0],
   scrollTop: 0,
+  liveCreators: null,
+  liveBuilds: null,
+  liveLoaded: false,
 }));
+
+let liveLoadPromise: Promise<void> | null = null;
+export async function loadLiveCatalog(): Promise<void> {
+  if (!API_BASE_URL || useCatalogStore.getState().liveLoaded) return;
+  if (liveLoadPromise) return liveLoadPromise;
+  liveLoadPromise = (async () => {
+    const result = await loadV1Catalog();
+    if (result.live) {
+      useCatalogStore.setState({
+        liveCreators: result.creators,
+        liveBuilds: result.builds,
+        liveLoaded: true,
+      });
+    } else {
+      useCatalogStore.setState({ liveLoaded: true });
+    }
+  })().finally(() => {
+    liveLoadPromise = null;
+  });
+  return liveLoadPromise;
+}
 
 export function setFilters(patch: Partial<Filters>) {
   useCatalogStore.setState((s) => ({

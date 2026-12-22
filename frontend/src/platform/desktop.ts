@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import type { V1MembershipsResponse } from "../lib/v1Api";
 import type { main } from "./models";
 
 export const nativeAvailable = () => isTauri();
@@ -17,6 +18,23 @@ export const DiscordProfile = () =>
 export const RefreshDiscordProfile = () =>
   desktopCall<main.DiscordProfile>("RefreshDiscordProfile");
 export const LogoutDiscord = () => desktopCall<void>("LogoutDiscord");
+export const CreatorMemberships = (force = false) =>
+  desktopCall<V1MembershipsResponse>("CreatorMemberships", [force]);
+export const AuthorizeV1Download = (
+  packId: string,
+  versionId = "",
+  channel = "stable",
+) =>
+  desktopCall<Record<string, unknown>>("AuthorizeV1Download", [
+    packId,
+    versionId,
+    channel,
+  ]);
+export const InstallV1Package = (
+  packId: string,
+  versionId = "",
+  channel = "stable",
+) => desktopCall<void>("InstallV1Package", [packId, versionId, channel]);
 export async function BeginDiscordLogin() {
   const url = await desktopCall<string>("BeginDiscordLogin");
   await openUrl(url);

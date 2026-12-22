@@ -2,7 +2,11 @@ import BuildGrid from "../components/BuildGrid";
 import { CreatorAvatar } from "../components/CreatorArt";
 import { ExternalLink } from "../components/ExternalLink";
 import { Icon, type IconName } from "../components/Icon";
-import { creators, sampleBuilds, type Creator } from "../data/storefront";
+import {
+  creators as fallbackCreators,
+  sampleBuilds,
+  type Creator,
+} from "../data/storefront";
 import { selectCreator, useCatalogStore } from "../store/catalogStore";
 import { useFavoriteCreators } from "../store/useFavoriteCreators";
 import { useUIStore } from "../store/uiStore";
@@ -23,6 +27,8 @@ const platforms: [keyof Creator["socials"], IconName, string][] = [
 
 export default function CreatorPage() {
   const id = useCatalogStore((s) => s.creatorId);
+  const liveCreators = useCatalogStore((s) => s.liveCreators);
+  const creators = liveCreators ?? fallbackCreators;
   const author = creators.find((c) => c.id === id);
   return <CreatorProfile key={id} author={author ?? creators[0]} />;
 }
@@ -30,8 +36,11 @@ export default function CreatorPage() {
 export function CreatorProfile({ author }: { author: Creator }) {
   const ru = useUIStore((s) => s.language === "Русский");
   const setPage = useUIStore((s) => s.setActivePage);
+  const liveBuilds = useCatalogStore((s) => s.liveBuilds);
   const lang = ru ? "ru" : "en";
-  const builds = sampleBuilds.filter((b) => b.author.id === author.id);
+  const builds = (liveBuilds ?? sampleBuilds).filter(
+    (b) => b.author.id === author.id,
+  );
   const links = platforms.flatMap(([key, icon, label]) => {
     const url = author.socials[key];
     return url?.startsWith("https://")
@@ -71,7 +80,7 @@ export function CreatorProfile({ author }: { author: Creator }) {
         </div>
         <CreatorFavorite author={author} ru={ru} />
       </header>
-      {(author.about?.[lang] || links.length > 0) && (
+      {(author.about?.[lang] || links.length > 2) && (
         <div className="creator-panel creator-overview">
           {author.about?.[lang] && (
             <section>
@@ -82,7 +91,7 @@ export function CreatorProfile({ author }: { author: Creator }) {
               <p>{author.about[lang]}</p>
             </section>
           )}
-          {!!links.length && (
+          {links.length > 2 && (
             <section>
               <h2>{ru ? "Ссылки" : "Links"}</h2>
               <div className="creator-links">{links}</div>

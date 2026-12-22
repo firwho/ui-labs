@@ -43,9 +43,12 @@ function SettingsPage() {
       skipRestoredSave.current = false;
       return;
     }
-    localStorage.setItem("firwho.settings", JSON.stringify(settings));
+    localStorage.setItem(
+      "firwho.settings",
+      JSON.stringify({ ...settings, language: currentLanguage }),
+    );
     persistPreferences();
-  }, [settings]);
+  }, [settings, currentLanguage]);
   useEffect(() => {
     const restored = () => {
       skipRestoredSave.current = true;

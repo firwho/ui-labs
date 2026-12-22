@@ -8,7 +8,11 @@ import AuraPreviewGallery from "../components/AuraPreviewGallery";
 import { classesForEdition } from "../data/auraClasses";
 import { auraPreviews } from "../data/auraPreviews";
 import { buildStates, type CatalogBuild } from "../data/storefront";
-import { nativeAvailable } from "../platform/desktop";
+import {
+  ChoosePackageGameFolder,
+  InstallV1Package,
+  nativeAvailable,
+} from "../platform/desktop";
 import { useCatalogStore } from "../store/catalogStore";
 import { usePackageStore } from "../store/packageStore";
 import { useUIStore } from "../store/uiStore";
@@ -345,6 +349,130 @@ function DemoInstall({
   );
 }
 
+function LiveInstall({
+  build,
+  game,
+  ru,
+}: {
+  build: CatalogBuild;
+  game: CatalogBuild["game"];
+  ru: boolean;
+}) {
+  const [busy, setBusy] = useState(false);
+  const savedFolder = usePackageStore((s) => s.state?.folders?.[game.id]);
+  const chooseFolder = usePackageStore((s) => s.chooseFolder);
+  const poll = usePackageStore((s) => s.poll);
+  const hasRelease = Boolean(build.version);
+
+  const pickFolder = async () => {
+    try {
+      const picked = await ChoosePackageGameFolder(game.id);
+      if (picked) await poll();
+    } catch {
+      await chooseFolder(game.id);
+    }
+  };
+
+  const handleInstall = async () => {
+    if (!hasRelease || busy) return;
+    if (!nativeAvailable()) {
+      Toast.info(
+        ru
+          ? "Установка доступна в настольном приложении UI Labs"
+          : "Installation is available in the UI Labs desktop app",
+      );
+      return;
+    }
+    if (!savedFolder) {
+      await pickFolder();
+      return;
+    }
+    setBusy(true);
+    try {
+      await InstallV1Package(build.id, "", "stable");
+      await poll();
+      Toast.success(
+        ru
+          ? `Сборка ${build.name} v${build.version} установлена`
+          : `${build.name} v${build.version} installed`,
+      );
+    } catch (error) {
+      Toast.error(
+        error instanceof Error
+          ? error.message
+          : String(error || (ru ? "Не удалось установить сборку" : "Installation failed")),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="build-options">
+      <div className="build-section-heading">
+        <h2>{ru ? "Установка" : "Installation"}</h2>
+        {hasRelease && <span>v{build.version}</span>}
+      </div>
+      <p>
+        {game.title}
+        {build.style ? ` · DPS ${build.style}` : ""}
+      </p>
+      <button
+        className="build-primary"
+        disabled={!hasRelease || busy}
+        onClick={() => void handleInstall()}
+      >
+        <Icon
+          name={build.status === "update" ? "RefreshCw" : "Download"}
+          size={18}
+        />
+        {busy
+          ? ru
+            ? "Установка..."
+            : "Installing..."
+          : hasRelease
+            ? ru
+              ? "Установить"
+              : "Install"
+            : ru
+              ? "Версия ещё не опубликована"
+              : "No release published yet"}
+      </button>
+      <small>
+        {hasRelease
+          ? ru
+            ? "Проверка роли Discord и резервная копия выполняются автоматически."
+            : "Discord role check and backup run automatically."
+          : ru
+            ? "Автор ещё не загрузил архив для этой сборки."
+            : "The creator has not published an archive for this build yet."}
+      </small>
+      <div className="build-path">
+        <strong>{ru ? "Папка игры" : "Game folder"}</strong>
+        {savedFolder && <p>{savedFolder}</p>}
+        {nativeAvailable() ? (
+          <button className="build-link" onClick={() => void pickFolder()}>
+            <Icon name="FolderOpen" size={18} />
+            {savedFolder
+              ? ru
+                ? "Изменить папку"
+                : "Change folder"
+              : ru
+                ? "Выбрать папку"
+                : "Choose folder"}
+          </button>
+        ) : (
+          <small>
+            {ru
+              ? "Выбор папки доступен в приложении."
+              : "Choose a folder in the desktop app."}
+          </small>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default function BuildPage() {
   const id = useCatalogStore((s) => s.selected.id);
   return <BuildDetails key={id} />;
@@ -378,7 +506,15 @@ function BuildDetails() {
               />
               {state.label}
             </span>
-            <span>{ru ? "Тестовые данные" : "Test data"}</span>
+            <span>
+              {build.sample === false
+                ? ru
+                  ? "Живой каталог"
+                  : "Live catalog"
+                : ru
+                  ? "Тестовые данные"
+                  : "Test data"}
+            </span>
           </div>
           <h1>{build.name}</h1>
           <button
@@ -407,10 +543,10 @@ function BuildDetails() {
             {build.supported.map((item) => (
               <button
                 key={item.id}
-                aria-pressed={game.id === item.id}
+                aria-pressed={game?.id === item.id}
                 onClick={() => setGame(item)}
               >
-                <Icon name={game.id === item.id ? "Check" : "Gamepad2"} />
+                <Icon name={game?.id === item.id ? "Check" : "Gamepad2"} />
                 {item.title}
               </button>
             ))}
@@ -423,8 +559,16 @@ function BuildDetails() {
           <BuildFacts build={build} ru={ru} />
         </div>
         <aside className="build-side">
-          {build.style && game && (
-            <>
+          {build.sample === false && game ? (
+            <LiveInstall
+              key={"live-" + game.id}
+              build={build}
+              game={game}
+              ru={ru}
+            />
+          ) : (
+            build.style &&
+            game && (
               <DemoInstall
                 key={"install-" + game.id}
                 build={build}
@@ -432,8 +576,10 @@ function BuildDetails() {
                 style={build.style}
                 ru={ru}
               />
-              <ClassAuras key={"auras-" + game.id} gameId={game.id} ru={ru} />
-            </>
+            )
+          )}
+          {build.style && game && (
+            <ClassAuras key={"auras-" + game.id} gameId={game.id} ru={ru} />
           )}
           <CreatorAccess build={build} ru={ru} />
         </aside>

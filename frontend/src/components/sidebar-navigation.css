@@ -59,17 +59,13 @@
 .rail-header {
   justify-content: space-between;
   flex: none;
-  padding: 9px 2px 6px 0;
+  padding: 12px 2px 10px 4px;
 }
-.labs-sidebar .rail-logo .sidebar-wordmark {
+.labs-sidebar .rail-logo .sidebar-symbol {
   display: block;
-  width: 148px;
-  height: 80px;
-  max-width: none;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
-}
-.rail-logo {
-  margin-left: -10px;
 }
 .labs-sidebar .rail-logo:hover {
   background: transparent;
@@ -366,8 +362,8 @@
   margin-inline: 0;
 }
 .labs-sidebar[data-compact="true"] .rail-logo img {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
 }
 .labs-sidebar[data-compact="true"] .rail-scroll {
   margin-right: -8px;

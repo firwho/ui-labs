@@ -7,12 +7,13 @@ const view = vi.hoisted(() => ({
   index: 0,
   edition: "all",
   language: "Русский",
+  custom: null as Record<string, unknown> | null,
 }));
 vi.mock("../store/catalogStore", () => ({
   useCatalogStore: (select?: (s: unknown) => unknown) => {
     const store = {
       source: "home",
-      selected: sampleBuilds[view.index],
+      selected: view.custom ?? sampleBuilds[view.index],
       edition: view.edition,
     };
     return select ? select(store) : store;
@@ -22,7 +23,11 @@ vi.mock("../store/uiStore", () => ({
   useUIStore: (select: (s: { language: string }) => unknown) => select(view),
 }));
 vi.mock("../store/shellStore", () => ({ useShellStore: vi.fn() }));
-vi.mock("../platform/desktop", () => ({ nativeAvailable: () => false }));
+vi.mock("../platform/desktop", () => ({
+  nativeAvailable: () => false,
+  ChoosePackageGameFolder: vi.fn(),
+  InstallV1Package: vi.fn(),
+}));
 
 describe("build page", () => {
   it.each(["ru", "en"] as const)(
@@ -72,11 +77,41 @@ describe("build page", () => {
     }
   });
   it("uses the edition selected in the catalog", () => {
+    view.custom = null;
     view.index = sampleBuilds.findIndex((b) => b.supported.length > 1);
     const game = sampleBuilds[view.index].supported[1];
     view.edition = game.id;
     expect(renderToStaticMarkup(<BuildPage />)).toContain(
       game.title + " · DPS Color",
     );
+  });
+  it("renders live installer for published v1 builds", () => {
+    const base = sampleBuilds[0];
+    view.language = "Русский";
+    view.edition = "all";
+    view.custom = { ...base, sample: false, version: "1.0.0" };
+    try {
+      const html = renderToStaticMarkup(<BuildPage />);
+      expect(html).toContain("Живой каталог");
+      expect(html).toContain("v1.0.0");
+      expect(html).not.toContain("Предпросмотр без записи файлов");
+      expect(html).not.toContain("disabled=");
+    } finally {
+      view.custom = null;
+    }
+  });
+  it("disables live install when no release is published yet", () => {
+    const base = sampleBuilds[0];
+    view.language = "Русский";
+    view.edition = "all";
+    view.custom = { ...base, sample: false, version: undefined };
+    try {
+      const html = renderToStaticMarkup(<BuildPage />);
+      expect(html).toContain("Живой каталог");
+      expect(html).toContain("Версия ещё не опубликована");
+      expect(html).toContain("disabled=");
+    } finally {
+      view.custom = null;
+    }
   });
 });
