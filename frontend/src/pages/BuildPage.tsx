@@ -360,9 +360,19 @@ function LiveInstall({
 }) {
   const [busy, setBusy] = useState(false);
   const savedFolder = usePackageStore((s) => s.state?.folders?.[game.id]);
+  const receipt = usePackageStore((s) =>
+    s.state?.installed?.find((item) => item.package?.id === build.id),
+  );
   const chooseFolder = usePackageStore((s) => s.chooseFolder);
   const poll = usePackageStore((s) => s.poll);
   const hasRelease = Boolean(build.version);
+  const installedVersion = receipt?.package?.version;
+  const hasUpdate = Boolean(
+    hasRelease && installedVersion && installedVersion !== build.version,
+  );
+  const isUpToDate = Boolean(
+    hasRelease && installedVersion && installedVersion === build.version,
+  );
 
   const pickFolder = async () => {
     try {
@@ -416,6 +426,9 @@ function LiveInstall({
       <p>
         {game.title}
         {build.style ? ` · DPS ${build.style}` : ""}
+        {installedVersion
+          ? ` · ${ru ? "Установлено" : "Installed"} v${installedVersion}`
+          : ""}
       </p>
       <button
         className="build-primary"
@@ -423,20 +436,28 @@ function LiveInstall({
         onClick={() => void handleInstall()}
       >
         <Icon
-          name={build.status === "update" ? "RefreshCw" : "Download"}
+          name={hasUpdate || build.status === "update" ? "RefreshCw" : "Download"}
           size={18}
         />
         {busy
           ? ru
             ? "Установка..."
             : "Installing..."
-          : hasRelease
+          : hasUpdate
             ? ru
-              ? "Установить"
-              : "Install"
-            : ru
-              ? "Версия ещё не опубликована"
-              : "No release published yet"}
+              ? `Обновить до v${build.version}`
+              : `Update to v${build.version}`
+            : isUpToDate
+              ? ru
+                ? "Переустановить"
+                : "Reinstall"
+              : hasRelease
+                ? ru
+                  ? "Установить"
+                  : "Install"
+                : ru
+                  ? "Версия ещё не опубликована"
+                  : "No release published yet"}
       </button>
       <small>
         {hasRelease

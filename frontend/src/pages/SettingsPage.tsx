@@ -5,6 +5,7 @@ import { usePackageStore } from "../store/packageStore";
 import { games } from "../data/mockData";
 import AppearancePanel from "../components/AppearancePanel";
 import { Switch } from "../components/ui";
+import { ExternalLink } from "../components/ExternalLink";
 import { persistPreferences } from "../store/shellStore";
 
 type SettingsState = {
@@ -186,6 +187,29 @@ function SettingsPage() {
               </button>
             </div>
           ))}
+        </div>
+      </section>
+      <section className="utility-section">
+        <p className="font-semibold text-text">
+          {ru ? "Документы" : "Legal"}
+        </p>
+        <div className="utility-folder-list">
+          <div className="utility-row">
+            <ExternalLink
+              className="hub-button"
+              url="https://ui-labs-portal.pages.dev/terms"
+              ru={ru}
+            >
+              {ru ? "Условия использования" : "Terms of Service"}
+            </ExternalLink>
+            <ExternalLink
+              className="hub-button"
+              url="https://ui-labs-portal.pages.dev/privacy"
+              ru={ru}
+            >
+              {ru ? "Политика конфиденциальности" : "Privacy Policy"}
+            </ExternalLink>
+          </div>
         </div>
       </section>
       {actionError && (

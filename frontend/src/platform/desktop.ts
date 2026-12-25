@@ -20,6 +20,14 @@ export const RefreshDiscordProfile = () =>
 export const LogoutDiscord = () => desktopCall<void>("LogoutDiscord");
 export const CreatorMemberships = (force = false) =>
   desktopCall<V1MembershipsResponse>("CreatorMemberships", [force]);
+export const RedeemAccessCode = (code: string) =>
+  desktopCall<{
+    ok: boolean;
+    alreadyRedeemed?: boolean;
+    packId: string;
+    channel: string;
+    label: string;
+  }>("RedeemAccessCode", [code]);
 export const AuthorizeV1Download = (
   packId: string,
   versionId = "",

@@ -1,10 +1,16 @@
 import { CreatorAvatar } from "../components/CreatorArt";
 import { creators as fallbackCreators } from "../data/storefront";
 import { useEffect, useState } from "react";
+import { ExternalLink } from "../components/ExternalLink";
 import { Icon } from "../components/Icon";
+import { Toast } from "../components/ui";
 import { sampleMemberships } from "../data/creatorMemberships";
 import type { V1Membership } from "../lib/v1Api";
-import { CreatorMemberships, nativeAvailable } from "../platform/desktop";
+import {
+  CreatorMemberships,
+  nativeAvailable,
+  RedeemAccessCode,
+} from "../platform/desktop";
 import { selectCreator, useCatalogStore } from "../store/catalogStore";
 import { useUIStore } from "../store/uiStore";
 import "./home.css";
@@ -168,33 +174,44 @@ function CreatorServers({ ru }: { ru: boolean }) {
     V1Membership[] | null
   >(null);
   const [needsGuildsScope, setNeedsGuildsScope] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
+  const loadMemberships = async (force: boolean) => {
     if (!nativeAvailable() || !connected) {
       setLiveMemberships(null);
       setNeedsGuildsScope(false);
       return;
     }
-    let cancelled = false;
-    void CreatorMemberships(false)
-      .then((res) => {
-        if (cancelled) return;
-        setNeedsGuildsScope(res.needsGuildsScope === true);
-        setLiveMemberships(
-          Array.isArray(res.memberships) && res.memberships.length > 0
-            ? res.memberships
-            : null,
+    if (force) setRefreshing(true);
+    try {
+      const res = await CreatorMemberships(force);
+      setNeedsGuildsScope(res.needsGuildsScope === true);
+      setLiveMemberships(
+        Array.isArray(res.memberships) && res.memberships.length > 0
+          ? res.memberships
+          : null,
+      );
+    } catch (error) {
+      if (force) {
+        Toast.error(
+          error instanceof Error
+            ? error.message
+            : ru
+              ? "Не удалось обновить серверы"
+              : "Failed to refresh servers",
         );
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setLiveMemberships(null);
-          setNeedsGuildsScope(false);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
+      } else {
+        setLiveMemberships(null);
+        setNeedsGuildsScope(false);
+      }
+    } finally {
+      if (force) setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadMemberships(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connected, checkedAt]);
 
   const showBuilds = (creator: string) => {
@@ -208,7 +225,23 @@ function CreatorServers({ ru }: { ru: boolean }) {
         <h2 id="creator-heading">
           {ru ? "Серверы авторов" : "Creator servers"}
         </h2>
-        {!usingLive && <span>{ru ? "Демо-данные" : "Sample data"}</span>}
+        {nativeAvailable() && connected ? (
+          <button
+            disabled={refreshing}
+            onClick={() => void loadMemberships(true)}
+          >
+            <Icon name="RefreshCw" size={15} />
+            {refreshing
+              ? ru
+                ? "Обновляем…"
+                : "Refreshing…"
+              : ru
+                ? "Обновить серверы"
+                : "Refresh servers"}
+          </button>
+        ) : (
+          !usingLive && <span>{ru ? "Демо-данные" : "Sample data"}</span>
+        )}
       </div>
       {needsGuildsScope && (
         <p className="discord-notice" role="status">
@@ -350,11 +383,95 @@ function CreatorServers({ ru }: { ru: boolean }) {
   );
 }
 
+function RedeemCodeCard({ ru }: { ru: boolean }) {
+  const desktop = nativeAvailable();
+  const connected = useUIStore((s) => s.profile.connected);
+  const refreshAuth = useUIStore((s) => s.refreshAuth);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const cleaned = code.trim().toUpperCase();
+    if (!cleaned || busy) return;
+    if (!desktop || !connected) {
+      Toast.info(
+        ru
+          ? "Войдите через Discord в настольном приложении, чтобы активировать код."
+          : "Sign in with Discord in the desktop app to redeem a code.",
+      );
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await RedeemAccessCode(cleaned);
+      setCode("");
+      await refreshAuth(true);
+      Toast.success(
+        res.alreadyRedeemed
+          ? ru
+            ? `Код уже активирован (${res.packId})`
+            : `Code already redeemed (${res.packId})`
+          : ru
+            ? `Доступ к сборке ${res.packId} открыт`
+            : `Access unlocked for ${res.packId}`,
+      );
+    } catch (error) {
+      Toast.error(
+        error instanceof Error
+          ? error.message
+          : ru
+            ? "Не удалось активировать код"
+            : "Failed to redeem code",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="discord-account" aria-labelledby="redeem-heading">
+      <h2 id="redeem-heading">
+        {ru ? "Активировать код доступа" : "Redeem access code"}
+      </h2>
+      <p>
+        {ru
+          ? "Если автор выдал вам персональный инвайт-код формата UIL-XXXX-XXXX, введите его ниже."
+          : "If a creator shared a personal UIL-XXXX-XXXX invite code, enter it below."}
+      </p>
+      <form className="discord-actions" onSubmit={(e) => void submit(e)}>
+        <input
+          className="ui-input"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder="UIL-XXXX-XXXX"
+          maxLength={20}
+          aria-label={ru ? "Код доступа" : "Access code"}
+        />
+        <button
+          className="discord-login"
+          type="submit"
+          disabled={busy || !code.trim()}
+        >
+          {busy
+            ? ru
+              ? "Проверяем…"
+              : "Checking…"
+            : ru
+              ? "Активировать"
+              : "Redeem"}
+        </button>
+      </form>
+    </section>
+  );
+}
+
 export default function AccountPage() {
   const ru = useUIStore((s) => s.language === "Русский");
   return (
     <div className="storefront account-page">
       <DiscordAccount ru={ru} />
+      <RedeemCodeCard ru={ru} />
       <CreatorServers ru={ru} />
       <details className="account-help">
         <summary>
@@ -375,6 +492,22 @@ export default function AccountPage() {
             : "During a temporary outage, previously verified page access lasts until restart. Signing out, an invalid session or confirmed role removal ends access."}
         </p>
       </details>
+      <div className="discord-actions">
+        <ExternalLink
+          className="hub-button"
+          url="https://ui-labs-portal.pages.dev/terms"
+          ru={ru}
+        >
+          {ru ? "Условия использования" : "Terms of Service"}
+        </ExternalLink>
+        <ExternalLink
+          className="hub-button"
+          url="https://ui-labs-portal.pages.dev/privacy"
+          ru={ru}
+        >
+          {ru ? "Политика конфиденциальности" : "Privacy Policy"}
+        </ExternalLink>
+      </div>
     </div>
   );
 }

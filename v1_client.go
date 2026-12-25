@@ -87,6 +87,10 @@ func (a *App) CreatorMemberships(force bool) (json.RawMessage, error) {
 	return a.auth.postV1("/v1/me/memberships", map[string]bool{"force": force})
 }
 
+func (a *App) RedeemAccessCode(code string) (json.RawMessage, error) {
+	return a.auth.postV1("/v1/me/redeem", map[string]string{"code": code})
+}
+
 func (a *App) AuthorizeV1Download(packID, versionID, channel string) (json.RawMessage, error) {
 	payload := map[string]string{"packId": packID}
 	if versionID != "" {

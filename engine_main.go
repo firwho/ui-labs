@@ -60,6 +60,8 @@ func engineDispatch(a *App, method string, args []json.RawMessage) (any, error) 
 			_ = json.Unmarshal(args[0], &force)
 		}
 		return a.CreatorMemberships(force)
+	case "RedeemAccessCode":
+		return a.RedeemAccessCode(arg(0))
 	case "AuthorizeV1Download":
 		return a.AuthorizeV1Download(arg(0), arg(1), arg(2))
 	case "InstallV1Package":

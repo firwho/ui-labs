@@ -13,5 +13,29 @@ export default defineConfig(({ command }) => {
     plugins: [react()],
     define: { __LOCAL_CREATOR_IMAGES__: JSON.stringify(files) },
     server: { host: files.length ? "127.0.0.1" : "0.0.0.0" },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes("node_modules")) return undefined;
+            if (/[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
+              return "react-vendor";
+            }
+            if (id.includes("framer-motion") || id.includes("motion-dom")) {
+              return "motion-vendor";
+            }
+            if (
+              id.includes("@radix-ui") ||
+              id.includes("lucide-react") ||
+              id.includes("sonner") ||
+              id.includes("zustand")
+            ) {
+              return "ui-vendor";
+            }
+            return undefined;
+          },
+        },
+      },
+    },
   };
 });

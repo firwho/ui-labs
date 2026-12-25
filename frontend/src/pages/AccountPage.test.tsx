@@ -25,7 +25,12 @@ const view = vi.hoisted(() => ({
   logout: vi.fn(),
   refreshAuth: vi.fn(),
 }));
-vi.mock("../platform/desktop", () => ({ nativeAvailable: () => view.desktop }));
+vi.mock("../store/shellStore", () => ({ useShellStore: vi.fn() }));
+vi.mock("../platform/desktop", () => ({
+  nativeAvailable: () => view.desktop,
+  CreatorMemberships: vi.fn(),
+  RedeemAccessCode: vi.fn(),
+}));
 vi.mock("../store/uiStore", () => ({
   useUIStore: (select?: (s: typeof view) => unknown) =>
     select ? select(view) : view,
@@ -76,6 +81,9 @@ describe("creator memberships", () => {
       expect(html).not.toContain("UI Gold");
       expect(html).not.toContain("Доступ подтверждён");
       expect(html).not.toContain("Access verified");
+      expect(html).toContain("UIL-XXXX-XXXX");
+      expect(html).toContain("https://ui-labs-portal.pages.dev/terms");
+      expect(html).toContain("https://ui-labs-portal.pages.dev/privacy");
     },
   );
 });
