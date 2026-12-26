@@ -137,3 +137,21 @@ func TestPackageValidationAndTaskStateCopies(t *testing.T) {
 		t.Fatal("state aliases mutable installer data")
 	}
 }
+
+func TestInstallerRetriesUnreadableSettingsAfterRestart(t *testing.T) {
+	m := newPackageInstaller()
+	m.dataDir = t.TempDir()
+	path := filepath.Join(m.dataDir, "packages.json")
+	if err := os.WriteFile(path, []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.load(); err == nil {
+		t.Fatal("accepted incomplete settings")
+	}
+	if err := os.WriteFile(path, []byte(`{"folders":{"midnight":"saved"}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.load(); err != nil || m.config.Folders["midnight"] != "saved" {
+		t.Fatal("folder did not recover")
+	}
+}

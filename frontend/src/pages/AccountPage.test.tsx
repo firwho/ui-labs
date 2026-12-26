@@ -65,6 +65,7 @@ describe("creator memberships", () => {
   it.each(["Русский", "English"])(
     "shows example roles and a tier hint in %s",
     (language) => {
+      view.desktop = false;
       view.language = language;
       const html = render();
       expect(html).toContain(
@@ -96,6 +97,16 @@ describe("Discord account controls", () => {
     expect(html).toContain("настольном приложении UI Labs");
     expect(html).toMatch(/<button[^>]*disabled/);
     expect(html).not.toContain(view.profile.message);
+  });
+  it("never substitutes demo roles for missing desktop data", () => {
+    for (const connected of [false, true]) {
+      view.profile.connected = connected;
+      const html = render();
+      expect(html).not.toContain("Демо-данные");
+      for (const entry of sampleMemberships)
+        expect(html).not.toContain(entry.server);
+      if (connected) expect(html).toContain("Проверяем серверы");
+    }
   });
   it("offers cancellation during login and prevents another login", () => {
     view.profile.loginPending = true;

@@ -384,3 +384,37 @@ func TestUnclassifiedUnauthorizedDeniesAccessButKeepsSession(t *testing.T) {
 		t.Fatal("gateway failure must deny access without losing credentials")
 	}
 }
+
+func TestRestartRetriesUnavailableStorageAndServiceWithoutNewLogin(t *testing.T) {
+	status := http.StatusServiceUnavailable
+	a := mockAuth(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/session" || r.Header.Get("Authorization") != "Bearer restored" {
+			t.Error("unexpected request during recovery")
+		}
+		w.WriteHeader(status)
+		_ = json.NewEncoder(w).Encode(authReply{Profile: DiscordProfile{Connected: true, Verified: true, Username: "restored"}, Error: "temporary failure"})
+	})
+	c := a.auth
+	c.session, c.loaded = "", false
+	if err := os.WriteFile(c.storagePath, []byte("temporarily unreadable"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if c.check(false).Connected || c.loaded {
+		t.Fatal("failed read cached as logged out")
+	}
+	if err := c.saveSession("restored"); err != nil {
+		t.Fatal(err)
+	}
+	if c.check(false).Verified || c.session != "restored" {
+		t.Fatal("outage destroyed local session or granted access")
+	}
+	status = http.StatusOK
+	if p := c.check(true); !p.Verified || p.Username != "restored" {
+		t.Fatal("session did not recover")
+	}
+	restarted := newAuthClient()
+	restarted.storagePath, restarted.http = c.storagePath, c.http
+	if !restarted.check(false).Verified {
+		t.Fatal("restart did not restore session")
+	}
+}

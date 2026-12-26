@@ -56,13 +56,37 @@ export async function loadLiveCatalog(): Promise<void> {
         liveBuilds: result.builds,
         liveLoaded: true,
       });
-    } else {
-      useCatalogStore.setState({ liveLoaded: true });
     }
   })().finally(() => {
     liveLoadPromise = null;
   });
   return liveLoadPromise;
+}
+
+// Retry reads only. A network change must never resubmit a redemption or install.
+export function watchCatalogRecovery(target: EventTarget) {
+  let stopped = false;
+  let delay = 5000;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const retry = async () => {
+    clearTimeout(timer);
+    await loadLiveCatalog();
+    clearTimeout(timer);
+    if (stopped || useCatalogStore.getState().liveLoaded) return;
+    timer = setTimeout(retry, delay);
+    delay = Math.min(delay * 2, 60000);
+  };
+  const online = () => {
+    delay = 5000;
+    void retry();
+  };
+  target.addEventListener("online", online);
+  void retry();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    target.removeEventListener("online", online);
+  };
 }
 
 export function setFilters(patch: Partial<Filters>) {

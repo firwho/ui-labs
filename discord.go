@@ -138,13 +138,13 @@ func (c *authClient) loadSession() error {
 	if c.loaded {
 		return nil
 	}
-	c.loaded = true
 	path, err := c.path()
 	if err != nil {
 		return err
 	}
 	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
+		c.loaded = true
 		return nil
 	}
 	if err != nil {
@@ -155,10 +155,12 @@ func (c *authClient) loadSession() error {
 		return err
 	}
 	c.session = string(plain)
+	c.loaded = true
 	return nil
 }
 
 func (c *authClient) clearSession() error {
+	c.loaded = true
 	c.session = ""
 	c.retryUntil = time.Time{}
 	c.lastFailure = nil
@@ -274,11 +276,11 @@ func (c *authClient) checkFailed(status int, err error) {
 func (c *authClient) check(force bool) DiscordProfile {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if err := c.loadSession(); err != nil {
-		c.profile = emptyProfile("Не удалось прочитать защищённую сессию. Войдите заново")
+	if c.profile.LoginPending {
 		return c.profile
 	}
-	if c.profile.LoginPending {
+	if err := c.loadSession(); err != nil {
+		c.profile = emptyProfile("Не удалось прочитать защищённую сессию. Повторим проверку автоматически")
 		return c.profile
 	}
 	if c.session == "" {

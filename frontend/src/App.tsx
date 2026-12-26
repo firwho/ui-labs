@@ -1,4 +1,4 @@
-import { useCatalogStore } from "./store/catalogStore";
+import { useCatalogStore, watchCatalogRecovery } from "./store/catalogStore";
 import { useEffect, useRef } from "react";
 import {
   AnimatePresence,
@@ -64,6 +64,7 @@ function App() {
   const hasSubscription = useUIStore(
     (state) => state.profile.verified && state.profile.subscribed,
   );
+  useEffect(() => watchCatalogRecovery(window), []);
   const refreshAuth = useUIStore((state) => state.refreshAuth);
   const setActivePage = useUIStore((state) => state.setActivePage);
   const PageComponent = pageComponents[activePage];
@@ -105,8 +106,13 @@ function App() {
       await refreshAuth();
       if (!cancelled) timer = window.setTimeout(poll, 2000);
     };
+    const reconnect = () => {
+      void refreshAuth(true);
+    };
+    window.addEventListener("online", reconnect);
     void poll();
     return () => {
+      window.removeEventListener("online", reconnect);
       cancelled = true;
       window.clearTimeout(timer);
     };

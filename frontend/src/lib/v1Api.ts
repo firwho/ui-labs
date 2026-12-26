@@ -254,6 +254,7 @@ export async function loadV1Catalog(
   try {
     const res = await fetcher(`${cleanBase}/v1/catalog`, {
       method: "GET",
+      signal: AbortSignal.timeout(15000),
       headers: { Accept: "application/json" },
     });
     if (!res.ok) return { live: false, creators: null, builds: null };

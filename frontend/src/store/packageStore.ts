@@ -37,6 +37,7 @@ type PackageState = {
   chooseFolder: (id: string) => Promise<void>;
 };
 let polling = false;
+let lastPollError = "";
 let trackingV1 = false;
 export const usePackageStore = create<PackageState>((set, get) => ({
   packages: [],
@@ -72,9 +73,21 @@ export const usePackageStore = create<PackageState>((set, get) => ({
     polling = true;
     try {
       const state = await InstallerState();
-      if (!trackingV1) set({ state });
+      if (!trackingV1) {
+        set({
+          state,
+          ...(get().actionError === lastPollError ? { actionError: "" } : {}),
+        });
+        lastPollError = "";
+      }
     } catch (error) {
-      set({ actionError: String(error) });
+      if (
+        !trackingV1 &&
+        (!get().actionError || get().actionError === lastPollError)
+      ) {
+        lastPollError = String(error);
+        set({ actionError: lastPollError });
+      }
     } finally {
       polling = false;
     }
@@ -88,8 +101,18 @@ export const usePackageStore = create<PackageState>((set, get) => ({
     set({ pendingInstall: id, actionError: "" });
     try {
       const taskId = await InstallV1Package(id, versionId, channel, gameId);
+      let failures = 0;
       for (;;) {
-        const state = await InstallerState();
+        let state: main.InstallerState;
+        try {
+          state = await InstallerState();
+          failures = 0;
+        } catch (error) {
+          // A missed status read is safe to retry. Never resend the install.
+          if (++failures > 3) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 750 * failures));
+          continue;
+        }
         set({ state });
         const task = state.task;
         if (

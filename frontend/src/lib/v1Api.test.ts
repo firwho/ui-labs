@@ -135,6 +135,7 @@ describe("v1Api", () => {
     );
     expect(ok).toHaveBeenCalledWith("https://api.example/v1/catalog", {
       method: "GET",
+      signal: expect.any(AbortSignal),
       headers: { Accept: "application/json" },
     });
     expect(res.live).toBe(true);

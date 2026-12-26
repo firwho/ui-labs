@@ -66,6 +66,36 @@ describe("V1 installation", () => {
     expect(usePackageStore.getState().pendingInstall).toBe("");
     expect(usePackageStore.getState().actionError).toBeTruthy();
   });
+  it("retries status reads after interruption without reinstalling", async () => {
+    api.InstallerState.mockRejectedValueOnce(
+      new Error("offline"),
+    ).mockResolvedValueOnce(state("completed"));
+    const result = run();
+    await vi.advanceTimersByTimeAsync(750);
+    await expect(result).resolves.toMatchObject({ phase: "completed" });
+    expect(api.InstallV1Package).toHaveBeenCalledOnce();
+  });
+  it("stops polling an unavailable engine without reporting success", async () => {
+    api.InstallerState.mockRejectedValue(new Error("offline"));
+    const result = expect(run()).rejects.toThrow("offline");
+    await vi.advanceTimersByTimeAsync(5000);
+    await result;
+    expect(api.InstallV1Package).toHaveBeenCalledOnce();
+    expect(usePackageStore.getState().pendingInstall).toBe("");
+  });
+  it("clears only recovered read errors", async () => {
+    const { poll } = usePackageStore.getState();
+    api.InstallerState.mockRejectedValueOnce(
+      new Error("offline"),
+    ).mockResolvedValue(state("completed"));
+    await poll();
+    expect(usePackageStore.getState().actionError).toContain("offline");
+    await poll();
+    expect(usePackageStore.getState().actionError).toBe("");
+    usePackageStore.setState({ actionError: "install failed" });
+    await poll();
+    expect(usePackageStore.getState().actionError).toBe("install failed");
+  });
   it("reports cancellation separately", async () => {
     api.InstallerState.mockResolvedValue(state("cancelled"));
     await expect(run()).resolves.toMatchObject({ phase: "cancelled" });

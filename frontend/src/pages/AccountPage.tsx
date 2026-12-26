@@ -1,6 +1,6 @@
 import { CreatorAvatar } from "../components/CreatorArt";
 import { creators as fallbackCreators } from "../data/storefront";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink } from "../components/ExternalLink";
 import { Icon } from "../components/Icon";
 import { Toast } from "../components/ui";
@@ -170,62 +170,66 @@ function CreatorServers({ ru }: { ru: boolean }) {
   const checkedAt = useUIStore((s) => s.profile.checkedAt);
   const liveCreators = useCatalogStore((s) => s.liveCreators);
   const creators = liveCreators ?? fallbackCreators;
-  const [liveMemberships, setLiveMemberships] = useState<
-    V1Membership[] | null
-  >(null);
+  const preview = !nativeAvailable();
+  const accountId = useUIStore((s) => s.profile.id);
+  const [liveMemberships, setLiveMemberships] = useState<V1Membership[] | null>(
+    null,
+  );
   const [needsGuildsScope, setNeedsGuildsScope] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const generation = useRef({ value: 0 });
 
-  const loadMemberships = async (force: boolean) => {
-    if (!nativeAvailable() || !connected) {
-      setLiveMemberships(null);
-      setNeedsGuildsScope(false);
-      return;
-    }
-    if (force) setRefreshing(true);
-    try {
-      const res = await CreatorMemberships(force);
-      setNeedsGuildsScope(res.needsGuildsScope === true);
-      setLiveMemberships(
-        Array.isArray(res.memberships) && res.memberships.length > 0
-          ? res.memberships
-          : null,
-      );
-    } catch (error) {
-      if (force) {
-        Toast.error(
-          error instanceof Error
-            ? error.message
-            : ru
-              ? "Не удалось обновить серверы"
-              : "Failed to refresh servers",
-        );
-      } else {
+  const loadMemberships = useCallback(
+    async (force: boolean) => {
+      if (preview || !connected) return;
+      const current = ++generation.current.value;
+      setRefreshing(true);
+      try {
+        const res = await CreatorMemberships(force);
+        if (current !== generation.current.value) return;
+        if (!Array.isArray(res.memberships) || res.user?.id !== accountId)
+          throw new Error("Invalid membership response");
+        setFailed(false);
+        setNeedsGuildsScope(res.needsGuildsScope === true);
+        setLiveMemberships(res.memberships);
+      } catch {
+        if (current !== generation.current.value) return;
+        setFailed(true);
         setLiveMemberships(null);
         setNeedsGuildsScope(false);
+      } finally {
+        if (current === generation.current.value) setRefreshing(false);
       }
-    } finally {
-      if (force) setRefreshing(false);
-    }
-  };
+    },
+    [accountId, connected, preview],
+  );
 
   useEffect(() => {
+    const requests = generation.current;
+    const reconnect = () => {
+      void loadMemberships(true);
+    };
+    window.addEventListener("online", reconnect);
     void loadMemberships(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connected, checkedAt]);
+    return () => {
+      requests.value++;
+      window.removeEventListener("online", reconnect);
+    };
+  }, [loadMemberships, checkedAt]);
 
   const showBuilds = (creator: string) => {
     selectCreator(creator);
     setPage("home");
   };
-  const usingLive = liveMemberships !== null;
+  if (!connected && !preview) return null;
   return (
     <section className="creator-servers" aria-labelledby="creator-heading">
       <div className="creator-heading">
         <h2 id="creator-heading">
           {ru ? "Серверы авторов" : "Creator servers"}
         </h2>
-        {nativeAvailable() && connected ? (
+        {!preview && connected ? (
           <button
             disabled={refreshing}
             onClick={() => void loadMemberships(true)}
@@ -240,7 +244,7 @@ function CreatorServers({ ru }: { ru: boolean }) {
                 : "Refresh servers"}
           </button>
         ) : (
-          !usingLive && <span>{ru ? "Демо-данные" : "Sample data"}</span>
+          preview && <span>{ru ? "Демо-данные" : "Sample data"}</span>
         )}
       </div>
       {needsGuildsScope && (
@@ -250,14 +254,29 @@ function CreatorServers({ ru }: { ru: boolean }) {
             : "Reconnect Discord to allow reading your server list."}
         </p>
       )}
-      {!usingLive && (
+      {preview && (
         <p>
           {ru
             ? "Серверы и роли показаны для примера. Они не влияют на доступ к загрузкам."
             : "These sample servers and roles do not affect download access."}
         </p>
       )}
-      {usingLive ? (
+      {!preview && !needsGuildsScope && !liveMemberships?.length && (
+        <p role="status">
+          {refreshing || (!failed && !liveMemberships)
+            ? ru
+              ? "Проверяем серверы…"
+              : "Checking servers…"
+            : failed
+              ? ru
+                ? "Не удалось получить список серверов. Повторите проверку."
+                : "Could not load servers. Try refreshing."
+              : ru
+                ? "Серверов авторов пока нет."
+                : "No creator servers yet."}
+        </p>
+      )}
+      {liveMemberships?.length ? (
         <ul className="creator-list">
           {liveMemberships.map((entry) => {
             const author = creators.find((c) => c.id === entry.creatorId);
@@ -313,71 +332,77 @@ function CreatorServers({ ru }: { ru: boolean }) {
           })}
         </ul>
       ) : (
-        <ul className="creator-list">
-        {sampleMemberships.map(
-          ({ creator, server, roles, requiredTier, restrictedBuild }) => {
-            const author = creators.find((c) => c.name === creator);
-            return (
-            <li key={creator} className="creator-row">
-              <div className="creator-identity">
-                {author && (
-                  <CreatorAvatar
-                    className="creator-emblem"
-                    author={author}
-                    ru={ru}
-                  />
-                )}
-                <div>
-                  <h3>{server}</h3>
-                  <p>
-                    {ru ? "Автор" : "Creator"} · {creator}
-                  </p>
-                </div>
-              </div>
-              <div className="creator-access">
-                {roles.length ? (
-                  <ul
-                    className="creator-roles"
-                    aria-label={
-                      ru ? "Роли на сервере " + server : "Roles on " + server
-                    }
-                  >
-                    {roles.map((role) => (
-                      <li key={role}>{role}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span className="creator-missing">
-                    <Icon name="Info" size={17} />
-                    {ru ? "Роль не назначена" : "No role assigned"}
-                  </span>
-                )}
-                <p>
-                  {ru ? (
-                    <>
-                      Для <strong>{restrictedBuild}</strong> нужен уровень{" "}
-                      <strong>{requiredTier}</strong>.
-                    </>
-                  ) : (
-                    <>
-                      <strong>{restrictedBuild}</strong> requires the{" "}
-                      <strong>{requiredTier}</strong> tier.
-                    </>
-                  )}
-                </p>
-              </div>
-              <button
-                onClick={() => showBuilds(creator)}
-                aria-label={(ru ? "Сборки автора " : "Builds by ") + creator}
-              >
-                {ru ? "Сборки" : "Builds"}
-                <Icon name="ArrowRight" size={17} />
-              </button>
-            </li>
-            );
-          },
-        )}
-      </ul>
+        preview && (
+          <ul className="creator-list">
+            {sampleMemberships.map(
+              ({ creator, server, roles, requiredTier, restrictedBuild }) => {
+                const author = creators.find((c) => c.name === creator);
+                return (
+                  <li key={creator} className="creator-row">
+                    <div className="creator-identity">
+                      {author && (
+                        <CreatorAvatar
+                          className="creator-emblem"
+                          author={author}
+                          ru={ru}
+                        />
+                      )}
+                      <div>
+                        <h3>{server}</h3>
+                        <p>
+                          {ru ? "Автор" : "Creator"} · {creator}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="creator-access">
+                      {roles.length ? (
+                        <ul
+                          className="creator-roles"
+                          aria-label={
+                            ru
+                              ? "Роли на сервере " + server
+                              : "Roles on " + server
+                          }
+                        >
+                          {roles.map((role) => (
+                            <li key={role}>{role}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <span className="creator-missing">
+                          <Icon name="Info" size={17} />
+                          {ru ? "Роль не назначена" : "No role assigned"}
+                        </span>
+                      )}
+                      <p>
+                        {ru ? (
+                          <>
+                            Для <strong>{restrictedBuild}</strong> нужен уровень{" "}
+                            <strong>{requiredTier}</strong>.
+                          </>
+                        ) : (
+                          <>
+                            <strong>{restrictedBuild}</strong> requires the{" "}
+                            <strong>{requiredTier}</strong> tier.
+                          </>
+                        )}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => showBuilds(creator)}
+                      aria-label={
+                        (ru ? "Сборки автора " : "Builds by ") + creator
+                      }
+                    >
+                      {ru ? "Сборки" : "Builds"}
+                      <Icon name="ArrowRight" size={17} />
+                    </button>
+                  </li>
+                );
+              },
+            )}
+          </ul>
+        )
       )}
     </section>
   );
@@ -468,11 +493,14 @@ function RedeemCodeCard({ ru }: { ru: boolean }) {
 
 export default function AccountPage() {
   const ru = useUIStore((s) => s.language === "Русский");
+  const accountKey = useUIStore((s) =>
+    s.profile.connected ? s.profile.id : "guest",
+  );
   return (
     <div className="storefront account-page">
       <DiscordAccount ru={ru} />
-      <RedeemCodeCard ru={ru} />
-      <CreatorServers ru={ru} />
+      <RedeemCodeCard key={"redeem-" + accountKey} ru={ru} />
+      <CreatorServers key={accountKey} ru={ru} />
       <details className="account-help">
         <summary>
           <Icon name="ShieldCheck" size={19} />

@@ -75,7 +75,6 @@ type installerConfig struct {
 type packageInstaller struct {
 	mu      sync.Mutex
 	loaded  bool
-	loadErr error
 	config  installerConfig
 	task    *InstallTask
 	cancel  context.CancelFunc
@@ -100,25 +99,22 @@ func (m *packageInstaller) dir() string {
 }
 func (m *packageInstaller) load() error {
 	if m.loaded {
-		return m.loadErr
+		return nil
 	}
-	m.loaded = true
 	m.config = installerConfig{Folders: map[string]string{}, Installed: []InstallReceipt{}}
 	if m.dir() == "" {
-		m.loadErr = errors.New("Не удалось открыть папку настроек")
-		return m.loadErr
+		return errors.New("Не удалось открыть папку настроек")
 	}
 	data, err := os.ReadFile(filepath.Join(m.dir(), "packages.json"))
 	if os.IsNotExist(err) {
+		m.loaded = true
 		return nil
 	}
 	if err != nil || len(data) > 2<<20 {
-		m.loadErr = errors.New("Не удалось прочитать настройки установки")
-		return m.loadErr
+		return errors.New("Не удалось прочитать настройки установки")
 	}
 	if json.Unmarshal(data, &m.config) != nil {
-		m.loadErr = errors.New("Настройки установки повреждены")
-		return m.loadErr
+		return errors.New("Настройки установки повреждены")
 	}
 	if m.config.Folders == nil {
 		m.config.Folders = map[string]string{}
@@ -126,6 +122,7 @@ func (m *packageInstaller) load() error {
 	if m.config.Installed == nil {
 		m.config.Installed = []InstallReceipt{}
 	}
+	m.loaded = true
 	return nil
 }
 func (m *packageInstaller) save() error {
