@@ -64,7 +64,7 @@ func TestV1ProxyForwardsBearerPersistsAndStripsRotatedSession(t *testing.T) {
 func TestV1ProxyRejectsUnauthenticatedAndClearsSessionOn401(t *testing.T) {
 	a := mockAuth(t, func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
-		_, _ = w.Write([]byte(`{"error":"Сессия истекла"}`))
+		_, _ = w.Write([]byte(`{"error":"Сессия истекла","errorCode":"SESSION_EXPIRED"}`))
 	})
 	a.auth.session = ""
 	if _, err := a.CreatorMemberships(false); err == nil {

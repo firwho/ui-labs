@@ -64,7 +64,9 @@ func (c *authClient) postV1(path string, input any) (json.RawMessage, error) {
 
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		if response.StatusCode == http.StatusUnauthorized {
-			_ = c.clearSession()
+			var code string
+			_ = json.Unmarshal(raw["errorCode"], &code)
+			c.checkFailed(response.StatusCode, &authFailure{message: "Проверьте вход через Discord", code: code})
 		}
 		var message string
 		if rawErr, ok := raw["error"]; ok {

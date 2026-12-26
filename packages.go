@@ -495,7 +495,7 @@ func (a *App) downloadPart(ctx context.Context, p PackageInfo, index int) (*http
 		if reply.Error == "" {
 			reply.Error = "Сервер отклонил загрузку"
 		}
-		err = errors.New(reply.Error)
+		err = &authFailure{message: reply.Error, code: safeDiagnosticCode(reply.ErrorCode)}
 		c.checkFailed(response.StatusCode, err)
 		return nil, err
 	}

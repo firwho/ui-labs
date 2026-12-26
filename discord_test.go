@@ -43,7 +43,7 @@ func TestRoleRemovalAndUnavailableServiceWithoutActiveGrantClearAccess(t *testin
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(status)
-		_ = json.NewEncoder(w).Encode(authReply{Profile: DiscordProfile{Connected: true, Verified: true, Subscribed: subscribed}})
+		_ = json.NewEncoder(w).Encode(authReply{Profile: DiscordProfile{Connected: true, Verified: true, Subscribed: subscribed}, ErrorCode: "DISCORD_TOKEN_REVOKED"})
 	})
 	if !a.RefreshDiscordProfile().Subscribed {
 		t.Fatal("expected active subscription")
@@ -134,7 +134,7 @@ func TestOutageNeverOverridesDenialOrGrantsUnverifiedAccess(t *testing.T) {
 	}
 	a := mockAuth(t, func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(401)
-		_, _ = io.WriteString(w, `{"error":"revoked"}`)
+		_, _ = io.WriteString(w, `{"error":"revoked","errorCode":"DISCORD_TOKEN_REVOKED"}`)
 	})
 	a.auth.acceptProfile(DiscordProfile{Connected: true, Verified: true, Subscribed: true})
 	if a.RefreshDiscordProfile().Subscribed || a.auth.session != "" {
@@ -371,5 +371,16 @@ func TestEntitlementAlwaysMakesFreshRequestAndFailsClosed(t *testing.T) {
 	}
 	if checks != 3 {
 		t.Fatal("cached entitlement was trusted")
+	}
+}
+
+func TestUnclassifiedUnauthorizedDeniesAccessButKeepsSession(t *testing.T) {
+	a := mockAuth(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = io.WriteString(w, `{"error":"gateway"}`)
+	})
+	a.auth.acceptProfile(DiscordProfile{Connected: true, Verified: true, Subscribed: true})
+	if a.RefreshDiscordProfile().Verified || a.auth.session != "old-session" {
+		t.Fatal("gateway failure must deny access without losing credentials")
 	}
 }

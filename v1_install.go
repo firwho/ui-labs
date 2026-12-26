@@ -357,7 +357,7 @@ func (a *App) openV1Stream(ctx context.Context, path string, payload map[string]
 			reply.Error = "Сервер отклонил загрузку"
 		}
 		if resp.StatusCode == http.StatusUnauthorized {
-			_ = c.clearSession()
+			c.checkFailed(resp.StatusCode, &authFailure{message: reply.Error, code: safeDiagnosticCode(reply.ErrorCode)})
 		}
 		return nil, errors.New(reply.Error)
 	}

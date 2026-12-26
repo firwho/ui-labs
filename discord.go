@@ -215,7 +215,7 @@ func (c *authClient) request(path string, input any, authenticated bool) (authRe
 		return reply, response.StatusCode, failure
 	}
 	// Save rotated credentials even if the subsequent role lookup failed.
-	if reply.Session != "" {
+	if reply.Session != "" && (authenticated || response.StatusCode == http.StatusOK) {
 		c.session = reply.Session
 		if err := c.saveSession(reply.Session); err != nil {
 			return reply, response.StatusCode, errors.New("Не удалось защитить и сохранить сессию Windows")
@@ -246,6 +246,12 @@ func (c *authClient) acceptProfile(profile DiscordProfile) {
 	c.nextCheck = time.Now().Add(60 * time.Second)
 }
 
+// An unclassified 401 (e.g. a proxy response) denies access but must not
+// destroy the saved credentials. Only the auth service confirms revocation.
+func sessionInvalidated(code string) bool {
+	return code == "SESSION_EXPIRED" || code == "DISCORD_INVALID_GRANT" || code == "DISCORD_TOKEN_REVOKED"
+}
+
 func (c *authClient) checkFailed(status int, err error) {
 	now := time.Now()
 	c.nextCheck = now.Add(15 * time.Second)
@@ -260,7 +266,7 @@ func (c *authClient) checkFailed(status int, err error) {
 	}
 	c.profile = emptyProfile(err.Error())
 	c.lastVerifiedAt = time.Time{}
-	if status == http.StatusUnauthorized {
+	if status == http.StatusUnauthorized && failure != nil && sessionInvalidated(failure.code) {
 		_ = c.clearSession()
 	}
 }
