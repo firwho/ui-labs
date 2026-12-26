@@ -22,6 +22,27 @@ vi.mock("../store/catalogStore", () => ({
 vi.mock("../store/uiStore", () => ({
   useUIStore: (select: (s: { language: string }) => unknown) => select(view),
 }));
+const pkgState = vi.hoisted(() => ({
+  pendingInstall: "",
+  installV1: vi.fn(),
+  copyAura: vi.fn(),
+  copying: "",
+  copied: "",
+  poll: vi.fn(),
+  state: {
+    folders: {} as Record<string, string>,
+    installed: [] as Array<{
+      folder: string;
+      package: { id: string; gameId: string; version: string };
+    }>,
+    task: null as null | { phase: string },
+  },
+}));
+vi.mock("../store/packageStore", () => ({
+  taskActive: (phase?: string) =>
+    !!phase && !["completed", "error", "cancelled"].includes(phase),
+  usePackageStore: (select: (s: typeof pkgState) => unknown) => select(pkgState),
+}));
 vi.mock("../store/shellStore", () => ({ useShellStore: vi.fn() }));
 vi.mock("../platform/desktop", () => ({
   nativeAvailable: () => false,
@@ -53,12 +74,18 @@ describe("build page", () => {
           expect(html).not.toContain("DPS Dark");
           if (!build.cover.src) {
             expect(html).toContain("creator-monogram");
-            expect(html).not.toContain('class="build-shot"');
+            expect(html).not.toContain("build-shot");
           }
         } else {
           expect(html).toContain('class="build-primary"');
           expect(html).toContain(lang === "ru" ? "Папка игры" : "Game folder");
         }
+        expect(html).not.toContain(
+          lang === "ru" ? "Классовые ауры" : "Class auras",
+        );
+        expect(html).not.toContain(
+          lang === "ru" ? "<h2>Скриншот</h2>" : "<h2>Screenshot</h2>",
+        );
       }
     },
   );
@@ -70,7 +97,7 @@ describe("build page", () => {
       cover.src = null;
       const html = renderToStaticMarkup(<BuildPage />);
       expect(html).toContain("creator-monogram");
-      expect(html).not.toContain('class="build-shot"');
+      expect(html).not.toContain("build-shot");
       expect(html).toContain("https://boosty.to/rasl");
     } finally {
       cover.src = original;
@@ -137,6 +164,33 @@ describe("build page", () => {
       expect(html).toContain("disabled=");
     } finally {
       view.custom = null;
+    }
+  });
+  it("hides game folder and shows copy button for downloaded live aura packs", () => {
+    const base = sampleBuilds[0];
+    view.language = "Русский";
+    view.edition = "all";
+    pkgState.state.installed = [
+      {
+        folder: "",
+        package: { id: base.id, gameId: base.game.id, version: "1.0.0" },
+      },
+    ];
+    view.custom = {
+      ...base,
+      kind: "aura",
+      sample: false,
+      version: "1.0.0",
+      releases: [{ id: "a1", gameId: base.game.id, version: "1.0.0" }],
+    };
+    try {
+      const html = renderToStaticMarkup(<BuildPage />);
+      expect(html).not.toContain("Папка игры");
+      expect(html).toContain("Копировать строку");
+      expect(html).toContain("Загружено v1.0.0");
+    } finally {
+      view.custom = null;
+      pkgState.state.installed = [];
     }
   });
 });

@@ -6,10 +6,11 @@ export const modifierLabel = mac ? "⌘" : "Ctrl";
 export const shortcutLabel = (key: string) => `${modifierLabel}+${key}`;
 export const pageShortcuts: Partial<Record<PageKey, string>> = {
   home: "1",
-  myBuilds: "2",
-  downloads: "3",
-  news: "4",
-  account: "5",
+  weakauras: "2",
+  myBuilds: "3",
+  downloads: "4",
+  news: "5",
+  account: "6",
   settings: ",",
 };
 export const canOpenPage = (page: PageKey, subscribed: boolean) =>
@@ -17,6 +18,8 @@ export const canOpenPage = (page: PageKey, subscribed: boolean) =>
   subscribed ||
   [
     "home",
+    "weakauras",
+    "auras",
     "myBuilds",
     "build",
     "creator",

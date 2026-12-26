@@ -132,3 +132,98 @@ func TestV1RejectMismatchedReleaseBeforeFileAccess(t *testing.T) {
 		})
 	}
 }
+
+func TestInstallV1AuraAndCopyDoesNotOverwriteUIReceipt(t *testing.T) {
+	auraBytes := []byte("!WA:2!1234567890abcdef")
+	sum := sha256.Sum256(auraBytes)
+	auraHash := hex.EncodeToString(sum[:])
+
+	a := mockAuth(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/downloads/authorize":
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"storage":        "github",
+				"packId":         "firwho-warlock-aura",
+				"kind":           "aura",
+				"versionId":      "a1",
+				"version":        "1.2.0",
+				"gameId":         "wrath-classic",
+				"channel":        "stable",
+				"sha256":         auraHash,
+				"size":           len(auraBytes),
+				"streamEndpoint": "/v1/downloads/stream",
+				"parts":          []any{},
+			})
+		case "/v1/downloads/stream":
+			w.Header().Set("Content-Type", "application/octet-stream")
+			_, _ = w.Write(auraBytes)
+		default:
+			t.Errorf("unexpected path: %s", r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	})
+	a.installer.dataDir = t.TempDir()
+	a.installer.config = installerConfig{
+		Folders: map[string]string{},
+		Installed: []InstallReceipt{{
+			VersionID: "ui-v1",
+			Channel:   "stable",
+			Package:   PackageInfo{ID: "existing-ui", Name: "UI", Version: "1.0.0", GameID: "wrath-classic", Kind: "ui"},
+			Folder:    "C:/WoW/_classic_",
+		}},
+	}
+	a.installer.loaded = true
+
+	taskID, err := a.InstallV1Package("firwho-warlock-aura", "a1", "stable", "wrath-classic")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.installer.mu.Lock()
+	done := a.installer.done
+	a.installer.mu.Unlock()
+	<-done
+
+	state, err := a.InstallerState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Task == nil || state.Task.TaskID != taskID || state.Task.Kind != "aura" || state.Task.Phase != "completed" {
+		t.Fatalf("expected completed aura task, got %#v", state.Task)
+	}
+	if len(state.Installed) != 2 {
+		t.Fatalf("expected existing UI receipt to be preserved, got %#v", state.Installed)
+	}
+	if _, err := os.Stat(filepath.Join(a.installer.dir(), "auras", auraHash+".txt")); err != nil {
+		t.Fatalf("expected cached aura file: %v", err)
+	}
+
+	var copied string
+	a.copyText = func(v string) error { copied = v; return nil }
+	defer func() { a.copyText = nil }()
+	if err := a.CopyPackageAura("firwho-warlock-aura"); err != nil {
+		t.Fatalf("CopyPackageAura failed for V1 aura: %v", err)
+	}
+	if copied != string(auraBytes) {
+		t.Fatalf("unexpected copied aura: %q", copied)
+	}
+}
+
+func TestOpenV1StreamPersistsSessionFrom403Body(t *testing.T) {
+	a := mockAuth(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusForbidden)
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"error":     "Нет нужной роли",
+			"errorCode": "ACCESS_DENIED",
+			"session":   "body-rotated-session",
+		})
+	})
+	_, err := a.openV1Stream(context.Background(), "/v1/downloads/stream", map[string]any{"packId": "demo"})
+	if err == nil {
+		t.Fatal("expected 403 error")
+	}
+	if a.auth.session != "body-rotated-session" {
+		t.Fatalf("expected rotated session from 403 body to be persisted, got %s", a.auth.session)
+	}
+}

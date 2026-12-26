@@ -233,30 +233,49 @@ export function CatalogFilters({ ru }: { ru: boolean }) {
         if (e.key === "Escape") setPanel(null);
       }}
     >
-      <div className="cf-main">
-        <Choice
-          label={t("Версия игры", "Game edition")}
-          value={edition}
-          options={[
-            ["all", t("Все версии WoW", "All WoW editions")],
-            ...games.map((g): Option => [g.id, g.title]),
-          ]}
-          change={(value) =>
-            useCatalogStore.setState({ edition: value, scrollTop: 0 })
+      <div
+        className="cf-editions"
+        role="group"
+        aria-label={t("Версия игры", "Game edition")}
+      >
+        <button
+          type="button"
+          className="cf-edition-chip"
+          aria-pressed={edition === "all"}
+          onClick={() =>
+            useCatalogStore.setState({ edition: "all", scrollTop: 0 })
           }
-        />
+        >
+          {t("Все версии WoW", "All WoW editions")}
+        </button>
+        {games.map((g) => (
+          <button
+            type="button"
+            key={g.id}
+            className="cf-edition-chip"
+            aria-pressed={edition === g.id}
+            onClick={() =>
+              useCatalogStore.setState({ edition: g.id, scrollTop: 0 })
+            }
+          >
+            {g.title}
+          </button>
+        ))}
+      </div>
+      <div className="cf-main">
         {trigger("creators", creatorLabel, f.creators.length)}
         {field("role")}
         {trigger("addons", addonLabel, Object.keys(f.addons).length)}
         <button
-          className="cf-trigger"
+          type="button"
+          className="cf-trigger cf-more"
           aria-expanded={expanded}
           onClick={() => {
             setPanel(null);
             useCatalogStore.setState({ expanded: !expanded });
           }}
         >
-          <Icon name="ChevronDown" size={15} />
+          <Icon name="ChevronDown" size={14} />
           {expanded
             ? t("Скрыть", "Show less")
             : t("Ещё фильтры", "More filters")}

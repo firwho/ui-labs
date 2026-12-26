@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import BuildGrid from "../components/BuildGrid";
-import { canOpenPage } from "../lib/shortcuts";
 import { Icon } from "../components/Icon";
 import { CatalogFilters, CatalogSort } from "../components/CatalogFilters";
 import { filterBuilds, sampleBuilds } from "../data/storefront";
@@ -18,7 +17,9 @@ export default function HomePage() {
   const pending = useUIStore((s) => s.profile.loginPending);
   const setActivePage = useUIStore((s) => s.setActivePage);
   const { query, edition, filters, liveBuilds } = useCatalogStore();
-  const catalogBuilds = liveBuilds ?? sampleBuilds;
+  const catalogBuilds = (liveBuilds ?? sampleBuilds).filter(
+    (b) => b.kind !== "aura",
+  );
   useEffect(() => {
     void loadLiveCatalog();
   }, []);
@@ -35,39 +36,10 @@ export default function HomePage() {
     }
   }, [query, edition, filters]);
   const results = filterBuilds(catalogBuilds, query, edition, filters);
-  const subscribed = useUIStore(
-    (s) => s.profile.verified && s.profile.subscribed,
-  );
-  const openGameDetails = useUIStore((s) => s.openGameDetails);
-  const openAuraProfiles = useUIStore((s) => s.openAuraProfiles);
 
   return (
     <div ref={catalog} className="storefront">
       <CatalogFilters ru={ru} />
-      {canOpenPage("games", subscribed) && (
-        <div className="catalog-tools">
-          <button
-            onClick={() =>
-              edition === "all"
-                ? setActivePage("games")
-                : openGameDetails(edition)
-            }
-          >
-            <Icon name="FolderOpen" size={18} />
-            {ru ? "Версии и установка UI" : "Editions and UI setup"}
-          </button>
-          <button
-            onClick={() =>
-              edition === "all"
-                ? setActivePage("weakauras")
-                : openAuraProfiles(edition)
-            }
-          >
-            <Icon name="WandSparkles" size={18} />
-            {ru ? "Классовые ауры и CDM" : "Class auras and CDM"}
-          </button>
-        </div>
-      )}
       {guest && (
         <aside className="storefront-login">
           <Icon name="Discord" size={24} aria-hidden />

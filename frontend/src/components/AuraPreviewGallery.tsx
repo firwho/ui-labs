@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useReducedMotion } from "framer-motion";
+import { Icon } from "./Icon";
 import { Modal } from "./ui";
 import type { AuraPreview } from "../data/auraPreviews";
 
@@ -9,12 +10,20 @@ export default function AuraPreviewGallery({
   onSelect,
   label,
   ru,
+  subtitle,
+  classIconSrc,
+  backdropArt,
+  headerExtra,
 }: {
   items: AuraPreview[];
   selectedId: string;
   onSelect: (id: string) => void;
   label: string;
   ru: boolean;
+  subtitle?: string;
+  classIconSrc?: string;
+  backdropArt?: string;
+  headerExtra?: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [playAnimation, setPlayAnimation] = useState(false);
@@ -26,25 +35,44 @@ export default function AuraPreviewGallery({
     !playAnimation;
   return (
     <section
-      className="aura-gallery"
+      className="wa-gallery"
       aria-label={ru ? "Предпросмотр набора" : "Collection preview"}
     >
-      <div className="aura-gallery-heading">
-        <div>
-          <h2>{label}</h2>
+      <div className="wa-gallery-head">
+        <div className="wa-gallery-title">
+          {classIconSrc && (
+            <img src={classIconSrc} alt="" width={26} height={26} />
+          )}
+          <div>
+            <h2>{label}</h2>
+            {subtitle && <span>{subtitle}</span>}
+          </div>
         </div>
-        <span>{selected?.label ?? (ru ? "Скоро" : "Coming soon")}</span>
+        <div className="wa-gallery-actions">
+          <span className="wa-pill">
+            {selected?.label ?? (ru ? "Нет скриншотов" : "No screenshots")}
+          </span>
+          {headerExtra}
+        </div>
       </div>
       {selected ? (
         paused ? (
-          <div className="aura-preview-empty">
+          <div className="wa-empty">
+            {backdropArt && (
+              <img
+                className="wa-empty-art"
+                src={backdropArt}
+                alt=""
+                aria-hidden="true"
+              />
+            )}
             <p>
               {ru
                 ? "Анимация приостановлена по настройкам уменьшения движения."
                 : "Animation is paused to respect reduced motion."}
             </p>
             <button
-              className="hub-button"
+              className="wa-btn-secondary"
               onClick={() => setPlayAnimation(true)}
             >
               {ru ? "Воспроизвести GIF" : "Play GIF"}
@@ -52,7 +80,7 @@ export default function AuraPreviewGallery({
           </div>
         ) : (
           <button
-            className="aura-preview-stage"
+            className="wa-stage"
             onClick={() => setExpanded(true)}
             aria-label={
               ru ? `Увеличить: ${selected.label}` : `Enlarge: ${selected.label}`
@@ -63,11 +91,25 @@ export default function AuraPreviewGallery({
               src={selected.src}
               alt={`${label} - ${selected.label}`}
             />
-            <span>{ru ? "Нажмите, чтобы увеличить" : "Click to enlarge"}</span>
+            <span className="wa-stage-zoom">
+              <Icon name="Maximize2" size={14} />
+              <span>{ru ? "Увеличить" : "Enlarge"}</span>
+            </span>
           </button>
         )
       ) : (
-        <div className="aura-preview-empty">
+        <div className="wa-empty">
+          {backdropArt && (
+            <img
+              className="wa-empty-art"
+              src={backdropArt}
+              alt=""
+              aria-hidden="true"
+            />
+          )}
+          <span className="wa-empty-icon">
+            <Icon name="Sparkles" size={20} />
+          </span>
           <h3>{ru ? "Предпросмотр пока не добавлен" : "No preview yet"}</h3>
           <p>
             {ru
@@ -78,7 +120,7 @@ export default function AuraPreviewGallery({
       )}
       {items.length > 0 && (
         <div
-          className="aura-preview-thumbnails"
+          className="wa-thumbs"
           role="group"
           aria-label={ru ? "Скриншоты" : "Screenshots"}
         >
@@ -89,7 +131,7 @@ export default function AuraPreviewGallery({
               onClick={() => onSelect(item.id)}
             >
               {reducedMotion && item.src.split("?")[0].endsWith(".gif") ? (
-                <span className="aura-preview-gif-placeholder">GIF</span>
+                <span className="wa-thumb-gif">GIF</span>
               ) : (
                 <img src={item.src} alt="" loading="lazy" />
               )}
@@ -103,7 +145,7 @@ export default function AuraPreviewGallery({
         onOpenChange={setExpanded}
         title={`${label} - ${selected?.label ?? ""}`}
       >
-        <div className="aura-preview-full">
+        <div className="wa-preview-full">
           {selected && (
             <img src={selected.src} alt={`${label} - ${selected.label}`} />
           )}

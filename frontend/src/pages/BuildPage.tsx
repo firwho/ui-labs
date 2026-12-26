@@ -3,10 +3,7 @@ import { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { ExternalLink } from "../components/ExternalLink";
 import { Icon } from "../components/Icon";
-import { Modal, Select, Toast } from "../components/ui";
-import AuraPreviewGallery from "../components/AuraPreviewGallery";
-import { classesForEdition } from "../data/auraClasses";
-import { auraPreviews } from "../data/auraPreviews";
+import { Modal, Toast } from "../components/ui";
 import { buildStates, type CatalogBuild } from "../data/storefront";
 import { ChoosePackageGameFolder, nativeAvailable } from "../platform/desktop";
 import { useCatalogStore } from "../store/catalogStore";
@@ -83,51 +80,39 @@ function CreatorAccess({ build, ru }: { build: CatalogBuild; ru: boolean }) {
   );
 }
 
-function CreatorPreview({ build, ru }: { build: CatalogBuild; ru: boolean }) {
+function HeroPreview({ build, ru }: { build: CatalogBuild; ru: boolean }) {
   const [zoom, setZoom] = useState(false);
   const [failed, setFailed] = useState(false);
   const src = build.cover.src;
   const lang = ru ? "ru" : "en";
+  if (!src || failed) return <CreatorCover build={build} ru={ru} />;
   return (
-    <section>
-      <h2>{ru ? "Скриншот" : "Screenshot"}</h2>
-      {src && !failed ? (
-        <>
-          <button
-            className="build-shot"
-            onClick={() => setZoom(true)}
-            aria-label={
-              (ru ? "Увеличить скриншот " : "Enlarge screenshot ") + build.name
-            }
-          >
-            <img src={src} alt={build.name} onError={() => setFailed(true)} />
-            <span>
-              <Icon name="Maximize2" size={18} />
-            </span>
-          </button>
-          <small>
-            {build.cover.caption[lang]} · {build.creator}
-          </small>
-          {zoom && (
-            <Modal
-              open
-              onOpenChange={setZoom}
-              title={build.name + " · " + build.cover.caption[lang]}
-            >
-              <div className="aura-preview-full">
-                <img src={src} alt={build.name} />
-              </div>
-            </Modal>
-          )}
-        </>
-      ) : (
-        <p>
-          {ru
-            ? "Скриншот автора пока недоступен."
-            : "The creator’s screenshot is not available yet."}
-        </p>
+    <>
+      <button
+        type="button"
+        className="build-shot build-hero-shot"
+        onClick={() => setZoom(true)}
+        aria-label={
+          (ru ? "Увеличить скриншот " : "Enlarge screenshot ") + build.name
+        }
+      >
+        <img src={src} alt={build.name} onError={() => setFailed(true)} />
+        <span>
+          <Icon name="Maximize2" size={18} />
+        </span>
+      </button>
+      {zoom && (
+        <Modal
+          open
+          onOpenChange={setZoom}
+          title={build.name + " · " + build.cover.caption[lang]}
+        >
+          <div className="aura-preview-full">
+            <img src={src} alt={build.name} />
+          </div>
+        </Modal>
       )}
-    </section>
+    </>
   );
 }
 
@@ -165,74 +150,6 @@ function BuildFacts({ build, ru }: { build: CatalogBuild; ru: boolean }) {
             ),
         )}
       </dl>
-    </section>
-  );
-}
-
-function ClassAuras({ gameId, ru }: { gameId: string; ru: boolean }) {
-  const classes = classesForEdition(gameId);
-  const [classId, setClassId] = useState(classes[0].id);
-  const [previewId, setPreviewId] = useState("overview");
-  const [show, setShow] = useState(false);
-  const current = classes.find((item) => item.id === classId) ?? classes[0];
-  const previews = auraPreviews(gameId, current.id, ru);
-  const format = ["midnight", "forever-classic"].includes(gameId)
-    ? "CDM"
-    : "WeakAuras";
-  return (
-    <section className="build-options">
-      <h2>{ru ? "Классовые ауры" : "Class auras"}</h2>
-      <Select
-        label={ru ? "Класс" : "Class"}
-        value={current.id}
-        options={classes.map((item) => ({
-          value: item.id,
-          label: ru ? item.ru : item.name,
-        }))}
-        onValueChange={(id) => {
-          setClassId(id);
-          setPreviewId("overview");
-        }}
-      />
-      <p>
-        {format} ·{" "}
-        {current.specs
-          .map((s) =>
-            s.name === "Combat / Outlaw"
-              ? gameId === "midnight"
-                ? "Outlaw"
-                : "Combat"
-              : s.name,
-          )
-          .join(", ")}
-      </p>
-      {previews.length ? (
-        <button className="build-link" onClick={() => setShow(true)}>
-          <Icon name="WandSparkles" />
-          {ru ? "Посмотреть ауры" : "Preview auras"}
-        </button>
-      ) : (
-        <small>
-          {ru
-            ? "Для этой версии пока нет превью аур."
-            : "No aura previews for this edition yet."}
-        </small>
-      )}
-      {show && (
-        <Modal
-          open
-          onOpenChange={setShow}
-          title={ru ? current.ru : current.name}
-        >
-          <AuraPreviewGallery
-            items={previews}
-            selectedId={previewId}
-            onSelect={setPreviewId}
-            label={format}
-            ru={ru}
-          />
-        </Modal>
-      )}
     </section>
   );
 }
@@ -354,10 +271,14 @@ function LiveInstall({
   game: CatalogBuild["game"];
   ru: boolean;
 }) {
+  const isAura = build.kind === "aura";
   const busy = usePackageStore(
     (s) => !!s.pendingInstall || taskActive(s.state?.task?.phase),
   );
   const installV1 = usePackageStore((s) => s.installV1);
+  const copyAura = usePackageStore((s) => s.copyAura);
+  const copying = usePackageStore((s) => s.copying);
+  const copied = usePackageStore((s) => s.copied);
   const release = build.releases?.find((r) => r.gameId === game.id);
   const version = release?.version;
   const savedFolder = usePackageStore((s) => s.state?.folders?.[game.id]);
@@ -366,7 +287,7 @@ function LiveInstall({
       (item) =>
         item.package?.id === build.id &&
         item.package.gameId === game.id &&
-        item.folder === savedFolder,
+        (isAura || item.folder === savedFolder),
     ),
   );
   const poll = usePackageStore((s) => s.poll);
@@ -398,7 +319,7 @@ function LiveInstall({
       );
       return;
     }
-    if (!savedFolder) {
+    if (!isAura && !savedFolder) {
       await pickFolder();
       return;
     }
@@ -406,9 +327,13 @@ function LiveInstall({
       const result = await installV1(build.id, release.id, game.id);
       if (result.phase === "completed") {
         Toast.success(
-          ru
-            ? `Сборка ${build.name} v${result.version} установлена · ${game.title}`
-            : `${build.name} v${result.version} installed · ${game.title}`,
+          isAura
+            ? ru
+              ? `Сборка ${build.name} v${result.version} загружена · скопируйте строку для /wa`
+              : `${build.name} v${result.version} downloaded · copy the string for /wa`
+            : ru
+              ? `Сборка ${build.name} v${result.version} установлена · ${game.title}`
+              : `${build.name} v${result.version} installed · ${game.title}`,
         );
       } else if (result.phase === "cancelled") {
         Toast.info(ru ? "Установка отменена" : "Installation cancelled");
@@ -435,7 +360,7 @@ function LiveInstall({
         {game.title}
         {build.style ? ` · DPS ${build.style}` : ""}
         {installedVersion
-          ? ` · ${ru ? "Установлено" : "Installed"} v${installedVersion}`
+          ? ` · ${isAura ? (ru ? "Загружено" : "Downloaded") : ru ? "Установлено" : "Installed"} v${installedVersion}`
           : ""}
       </p>
       <button
@@ -450,60 +375,94 @@ function LiveInstall({
           size={18}
         />
         {busy
-          ? ru
-            ? "Установка..."
-            : "Installing..."
+          ? isAura
+            ? ru
+              ? "Загрузка..."
+              : "Downloading..."
+            : ru
+              ? "Установка..."
+              : "Installing..."
           : hasUpdate
             ? ru
               ? `Обновить до v${version}`
               : `Update to v${version}`
             : isUpToDate
-              ? ru
-                ? "Переустановить"
-                : "Reinstall"
-              : hasRelease
+              ? isAura
                 ? ru
-                  ? "Установить"
-                  : "Install"
+                  ? "Загрузить снова"
+                  : "Download again"
+                : ru
+                  ? "Переустановить"
+                  : "Reinstall"
+              : hasRelease
+                ? isAura
+                  ? ru
+                    ? "Загрузить"
+                    : "Download"
+                  : ru
+                    ? "Установить"
+                    : "Install"
                 : ru
                   ? "Версия ещё не опубликована"
                   : "No release published yet"}
       </button>
+      {isAura && receipt && (
+        <button
+          className="build-link"
+          disabled={copying !== ""}
+          onClick={() => void copyAura(build.id)}
+        >
+          <Icon name="Copy" size={18} />
+          {copied === build.id
+            ? ru
+              ? "Скопировано"
+              : "Copied"
+            : ru
+              ? "Копировать строку"
+              : "Copy import string"}
+        </button>
+      )}
       <small>
         {hasRelease
-          ? ru
-            ? "Проверка роли Discord и резервная копия выполняются автоматически."
-            : "Discord role check and backup run automatically."
+          ? isAura
+            ? ru
+              ? "Проверка роли Discord выполняется автоматически. После загрузки скопируйте строку для /wa."
+              : "Discord role check runs automatically. Copy the import string for /wa after downloading."
+            : ru
+              ? "Проверка роли Discord и резервная копия выполняются автоматически."
+              : "Discord role check and backup run automatically."
           : ru
             ? "Для выбранной версии WoW пока нет опубликованного архива."
             : "No archive has been published for this WoW edition yet."}
       </small>
-      <div className="build-path">
-        <strong>{ru ? "Папка игры" : "Game folder"}</strong>
-        {savedFolder && <p>{savedFolder}</p>}
-        {nativeAvailable() ? (
-          <button
-            className="build-link"
-            disabled={busy}
-            onClick={() => void pickFolder()}
-          >
-            <Icon name="FolderOpen" size={18} />
-            {savedFolder
-              ? ru
-                ? "Изменить папку"
-                : "Change folder"
-              : ru
-                ? "Выбрать папку"
-                : "Choose folder"}
-          </button>
-        ) : (
-          <small>
-            {ru
-              ? "Выбор папки доступен в приложении."
-              : "Choose a folder in the desktop app."}
-          </small>
-        )}
-      </div>
+      {!isAura && (
+        <div className="build-path">
+          <strong>{ru ? "Папка игры" : "Game folder"}</strong>
+          {savedFolder && <p>{savedFolder}</p>}
+          {nativeAvailable() ? (
+            <button
+              className="build-link"
+              disabled={busy}
+              onClick={() => void pickFolder()}
+            >
+              <Icon name="FolderOpen" size={18} />
+              {savedFolder
+                ? ru
+                  ? "Изменить папку"
+                  : "Change folder"
+                : ru
+                  ? "Выбрать папку"
+                  : "Choose folder"}
+            </button>
+          ) : (
+            <small>
+              {ru
+                ? "Выбор папки доступен в приложении."
+                : "Choose a folder in the desktop app."}
+            </small>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -526,7 +485,7 @@ function BuildDetails() {
   return (
     <article className="storefront build-page" data-status={build.status}>
       <header className="build-hero">
-        <CreatorCover build={build} ru={ru} />
+        <HeroPreview build={build} ru={ru} />
         <div className="build-intro">
           <div className="build-flags">
             <span className="build-status">
@@ -590,7 +549,6 @@ function BuildDetails() {
       </header>
       <div className="build-columns">
         <div className="build-main">
-          <CreatorPreview build={build} ru={ru} />
           <BuildFacts build={build} ru={ru} />
         </div>
         <aside className="build-side">
@@ -612,9 +570,6 @@ function BuildDetails() {
                 ru={ru}
               />
             )
-          )}
-          {build.style && game && (
-            <ClassAuras key={"auras-" + game.id} gameId={game.id} ru={ru} />
           )}
           <CreatorAccess build={build} ru={ru} />
         </aside>

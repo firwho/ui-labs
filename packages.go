@@ -587,23 +587,36 @@ func (a *App) CopyPackageAura(id string) error {
 	}
 	var receipt InstallReceipt
 	for _, r := range m.config.Installed {
-		if r.Package.ID == id && r.Package.Kind == "aura" {
+		if r.Package.ID == id && r.Package.Kind == "aura" && (receipt.AuraFile == "" || r.InstalledAt >= receipt.InstalledAt) {
 			receipt = r
-			break
 		}
 	}
 	m.mu.Unlock()
 	if receipt.AuraFile == "" {
 		return errors.New("Сначала загрузите ауру")
 	}
-	if err := validatePackage(receipt.Package); err != nil {
-		return err
-	}
-	if ok, err := a.CheckEntitlement(receipt.Package.Resource); err != nil || !ok {
+	if receipt.VersionID != "" {
+		if !validV1Request(receipt.Package.ID, receipt.VersionID, receipt.Channel) || !gameIDs[receipt.Package.GameID] || !hashPattern.MatchString(receipt.Package.SHA256) || receipt.Package.Size <= 0 || receipt.Package.Size > 4<<20 {
+			return errors.New("Некорректный пакет в каталоге")
+		}
+		raw, err := a.authorizeV1(receipt.Package.ID, receipt.VersionID, receipt.Channel, receipt.Package.GameID)
 		if err != nil {
 			return err
 		}
-		return errors.New("Подписка не подтверждена")
+		var auth v1DownloadAuth
+		if err := json.Unmarshal(raw, &auth); err != nil || auth.PackID != receipt.Package.ID || auth.VersionID != receipt.VersionID || auth.SHA256 != receipt.Package.SHA256 {
+			return errors.New("Пак обновлён или повреждён. Загрузите заново")
+		}
+	} else {
+		if err := validatePackage(receipt.Package); err != nil {
+			return err
+		}
+		if ok, err := a.CheckEntitlement(receipt.Package.Resource); err != nil || !ok {
+			if err != nil {
+				return err
+			}
+			return errors.New("Подписка не подтверждена")
+		}
 	}
 	file, err := os.Open(filepath.Join(m.dir(), "auras", receipt.Package.SHA256+".txt"))
 	if err != nil {

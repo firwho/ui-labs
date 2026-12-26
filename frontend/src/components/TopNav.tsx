@@ -3,10 +3,10 @@ import { useUIStore } from "../store/uiStore";
 import { backFromCreator, useCatalogStore } from "../store/catalogStore";
 
 const titles: Record<string, [string, string]> = {
-  home: ["Build catalog", "Каталог сборок"],
+  home: ["UI Packs", "Каталог UI-паков"],
   myBuilds: ["My builds", "Мои сборки"],
   games: ["Game library", "Библиотека"],
-  weakauras: ["WeakAuras / CDM", "WeakAuras / CDM"],
+  weakauras: ["WeakAuras / CDM", "Каталог WeakAuras / CDM"],
   uipacks: ["UI Packs", "UI-паки"],
   details: ["Install UI", "Установка UI"],
   downloads: ["Downloads", "Загрузки"],
@@ -14,7 +14,7 @@ const titles: Record<string, [string, string]> = {
   account: ["Account", "Аккаунт"],
   settings: ["Settings", "Настройки"],
   profiles: ["Install UI", "Установка UI"],
-  auras: ["WeakAuras / CDM", "WeakAuras / CDM"],
+  auras: ["WeakAuras / CDM", "Каталог WeakAuras / CDM"],
 };
 
 export default function TopNav() {
@@ -40,15 +40,21 @@ export default function TopNav() {
               ? ru
                 ? "К креатору"
                 : "Back to creator"
-              : source === "myBuilds"
+              : source === "weakauras"
                 ? ru
-                  ? "К моим сборкам"
-                  : "Back to my builds"
-                : ru
-                  ? "К каталогу"
-                  : "Back to catalog"}
+                  ? "К WeakAuras / CDM"
+                  : "Back to WeakAuras / CDM"
+                : source === "myBuilds"
+                  ? ru
+                    ? "К моим сборкам"
+                    : "Back to my builds"
+                  : ru
+                    ? "К каталогу"
+                    : "Back to catalog"}
           </button>
         ) : activePage === "home" ||
+          activePage === "weakauras" ||
+          activePage === "auras" ||
           activePage === "myBuilds" ||
           activePage === "account" ||
           activePage === "settings" ||

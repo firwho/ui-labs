@@ -16,6 +16,7 @@ type Art = { src: string | null; sourceUrl: string | null; caption: Localized };
 type Build = {
   id: string;
   name: string;
+  kind?: "ui" | "aura";
   editions: string[];
   status: "locked" | "available" | "installed" | "update";
   cover: Art;
@@ -500,6 +501,7 @@ export const sampleBuilds = creators.flatMap((author) =>
     const supported = games.filter((game) => build.editions.includes(game.id));
     return {
       ...build,
+      kind: build.kind ?? "ui",
       addedAt: build.addedAt ?? "2026-12-21",
       methods: author.methods,
       designs: build.designs ?? [],

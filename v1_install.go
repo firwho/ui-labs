@@ -19,6 +19,7 @@ import (
 type v1DownloadAuth struct {
 	Storage        string        `json:"storage"`
 	PackID         string        `json:"packId"`
+	Kind           string        `json:"kind"`
 	VersionID      string        `json:"versionId"`
 	Version        string        `json:"version"`
 	GameID         string        `json:"gameId"`
@@ -47,9 +48,6 @@ func (a *App) InstallV1Package(packID, versionID, channel, gameID string) (strin
 	}
 	if m.cancel != nil {
 		return "", errors.New("Другая установка уже выполняется")
-	}
-	if m.config.Folders[gameID] == "" {
-		return "", errors.New("Выберите папку версии WoW")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	m.cancel = cancel
@@ -92,7 +90,14 @@ func (a *App) performV1Package(ctx context.Context, packID, versionID, channel, 
 	if auth.GameID != gameID || auth.PackID != packID || auth.VersionID != versionID || auth.Channel != channel || auth.Version == "" {
 		return errors.New("Сервер вернул другой выпуск или версию WoW. Обновите каталог")
 	}
-	if !gameIDs[auth.GameID] || !hashPattern.MatchString(auth.SHA256) || auth.Size <= 0 || auth.Size > 512<<20 {
+	kind := auth.Kind
+	if kind == "" {
+		kind = "ui"
+	}
+	if kind != "ui" && kind != "aura" {
+		return errors.New("Некорректные метаданные пакета")
+	}
+	if !gameIDs[auth.GameID] || !hashPattern.MatchString(auth.SHA256) || auth.Size <= 0 || auth.Size > 512<<20 || (kind == "aura" && auth.Size > 4<<20) {
 		return errors.New("Некорректные метаданные пакета")
 	}
 	if auth.Storage != "r2" && auth.Storage != "github" {
@@ -103,16 +108,24 @@ func (a *App) performV1Package(ctx context.Context, packID, versionID, channel, 
 	m.mu.Lock()
 	m.task.Name = auth.PackID
 	m.task.Version = auth.Version
-	m.task.Kind = "ui"
+	m.task.Kind = kind
 	m.task.Total = auth.Size
-	folder := m.config.Folders[gameID]
+	folder := ""
+	if kind == "ui" {
+		folder = m.config.Folders[gameID]
+	}
 	m.mu.Unlock()
 
-	if _, err = validateGameFolder(folder); err != nil {
-		return err
-	}
-	if err = ensureGameClosed(); err != nil {
-		return err
+	if kind == "ui" {
+		if folder == "" {
+			return errors.New("Выберите папку версии WoW")
+		}
+		if _, err = validateGameFolder(folder); err != nil {
+			return err
+		}
+		if err = ensureGameClosed(); err != nil {
+			return err
+		}
 	}
 
 	work, err := os.MkdirTemp("", "uilabs-v1-*")
@@ -120,7 +133,7 @@ func (a *App) performV1Package(ctx context.Context, packID, versionID, channel, 
 		return err
 	}
 	defer os.RemoveAll(work)
-	file := filepath.Join(work, "package.zip")
+	file := filepath.Join(work, "package.bin")
 
 	if err = a.downloadV1File(ctx, auth, file); err != nil {
 		return err
@@ -129,25 +142,46 @@ func (a *App) performV1Package(ctx context.Context, packID, versionID, channel, 
 		return err
 	}
 
-	m.update("verifying", "Проверяем содержимое архива", auth.Size)
-	stage, err := stageAddonZIP(ctx, file, work)
-	if err != nil {
-		return err
-	}
-	if err = ctx.Err(); err != nil {
-		return err
-	}
-	if err = ensureGameClosed(); err != nil {
-		return err
-	}
+	var backup string
+	var auraFile string
+	if kind == "aura" {
+		m.update("verifying", "Проверяем строку импорта", auth.Size)
+		raw, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		if _, err = validateAura(raw); err != nil {
+			return err
+		}
+		cache := filepath.Join(m.dir(), "auras")
+		if err = os.MkdirAll(cache, 0700); err != nil {
+			return err
+		}
+		auraFile = filepath.Join(cache, auth.SHA256+".txt")
+		if err = copyNewFile(file, auraFile); err != nil {
+			return err
+		}
+	} else {
+		m.update("verifying", "Проверяем содержимое архива", auth.Size)
+		stage, err := stageAddonZIP(ctx, file, work)
+		if err != nil {
+			return err
+		}
+		if err = ctx.Err(); err != nil {
+			return err
+		}
+		if err = ensureGameClosed(); err != nil {
+			return err
+		}
 
-	m.update("installing", "Сохраняем резервную копию и устанавливаем аддоны", auth.Size)
-	backup, err := commitAddonStage(stage, folder)
-	m.mu.Lock()
-	m.task.Backup = backup
-	m.mu.Unlock()
-	if err != nil {
-		return err
+		m.update("installing", "Сохраняем резервную копию и устанавливаем аддоны", auth.Size)
+		backup, err = commitAddonStage(stage, folder)
+		m.mu.Lock()
+		m.task.Backup = backup
+		m.mu.Unlock()
+		if err != nil {
+			return err
+		}
 	}
 
 	receipt := InstallReceipt{
@@ -157,13 +191,14 @@ func (a *App) performV1Package(ctx context.Context, packID, versionID, channel, 
 			Name:         auth.PackID,
 			Version:      auth.Version,
 			GameID:       auth.GameID,
-			Kind:         "ui",
+			Kind:         kind,
 			SHA256:       auth.SHA256,
 			Size:         auth.Size,
 			Parts:        auth.Parts,
 			Instructions: auth.Instructions,
 		},
 		Folder:      folder,
+		AuraFile:    auraFile,
 		InstalledAt: time.Now().UnixMilli(),
 		Backup:      backup,
 	}
@@ -173,7 +208,7 @@ func (a *App) performV1Package(ctx context.Context, packID, versionID, channel, 
 	previous := append([]InstallReceipt{}, m.config.Installed...)
 	next := make([]InstallReceipt, 0, len(m.config.Installed)+1)
 	for _, r := range m.config.Installed {
-		if r.Package.Kind == "ui" && r.Package.GameID == gameID {
+		if r.Package.GameID == gameID && (r.Package.ID == auth.PackID || (kind == "ui" && r.Package.Kind == "ui")) {
 			continue
 		}
 		next = append(next, r)
@@ -181,12 +216,18 @@ func (a *App) performV1Package(ctx context.Context, packID, versionID, channel, 
 	m.config.Installed = append(next, receipt)
 	if err = m.save(); err != nil {
 		m.config.Installed = previous
+		if kind == "aura" {
+			return fmt.Errorf("Аура загружена, но не удалось сохранить запись об установке")
+		}
 		return fmt.Errorf("Файлы установлены, но не удалось сохранить запись об установке. Резервная копия: %s", backup)
 	}
 	m.task.Phase = "completed"
 	m.task.Received = auth.Size
 	m.task.Backup = backup
 	m.task.Message = "Установка завершена"
+	if kind == "aura" {
+		m.task.Message = "Аура загружена. Скопируйте строку и импортируйте через /wa в игре"
+	}
 	return nil
 }
 
@@ -352,7 +393,8 @@ func (a *App) openV1Stream(ctx context.Context, path string, payload map[string]
 	if err != nil {
 		return nil, errors.New("Не удалось загрузить пакет. Проверьте соединение и повторите")
 	}
-	if rotated := resp.Header.Get("X-Firwho-Session"); rotated != "" {
+	rotated := resp.Header.Get("X-Firwho-Session")
+	if rotated != "" {
 		c.session = rotated
 		if err = c.saveSession(rotated); err != nil {
 			resp.Body.Close()
@@ -363,6 +405,12 @@ func (a *App) openV1Stream(ctx context.Context, path string, payload map[string]
 		defer resp.Body.Close()
 		var reply authReply
 		_ = json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&reply)
+		if rotated == "" && reply.Session != "" {
+			c.session = reply.Session
+			if err := c.saveSession(reply.Session); err != nil {
+				return nil, errors.New("Не удалось сохранить обновлённую сессию")
+			}
+		}
 		if reply.Error == "" {
 			reply.Error = "Сервер отклонил загрузку"
 		}

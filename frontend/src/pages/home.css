@@ -111,7 +111,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 22px 0 12px;
+  margin: 14px 0 12px;
   font-size: 13px;
   color: var(--meta);
 }
@@ -342,4 +342,7 @@
 .build-author:disabled {
   opacity: 1;
   cursor: default;
+}
+.aura-creator-packs {
+  margin-bottom: 24px;
 }

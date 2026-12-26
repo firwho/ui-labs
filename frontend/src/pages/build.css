@@ -34,9 +34,19 @@
   overflow: hidden;
   background: linear-gradient(115deg, var(--tint), var(--tile) 85%);
 }
-.build-hero .build-cover {
+.build-hero .build-cover,
+.build-hero-shot {
   width: 100%;
   min-height: 100%;
+  margin: 0;
+}
+.build-hero-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 0;
 }
 .build-intro {
   padding: 24px 32px;

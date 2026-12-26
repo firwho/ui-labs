@@ -11,7 +11,7 @@ export default function BuildGrid({
   source,
 }: {
   results: CatalogBuild[];
-  source: "home" | "myBuilds" | "creator";
+  source: "home" | "weakauras" | "myBuilds" | "creator";
 }) {
   const ru = useUIStore((s) => s.language === "Русский");
   const setActivePage = useUIStore((s) => s.setActivePage);

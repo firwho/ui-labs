@@ -10,7 +10,7 @@ import { API_BASE_URL, loadV1Catalog } from "../lib/v1Api";
 
 // In-memory navigation only. Keep the catalog filters while viewing a build.
 type Location = {
-  source: "home" | "myBuilds" | "creator";
+  source: "home" | "weakauras" | "myBuilds" | "creator";
   selected: CatalogBuild;
   creatorId: string;
   scrollTop: number;

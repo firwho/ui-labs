@@ -14,7 +14,8 @@ import midnightArt from "../assets/firwho/games/midnight.jpg";
 import mdpsRole from "../assets/firwho/roles/mdps.png";
 
 export const navigation = [
-  { id: "home", label: "Catalog", ru: "Каталог" },
+  { id: "home", label: "UI Packs", ru: "UI-паки" },
+  { id: "weakauras", label: "WeakAuras / CDM", ru: "WeakAuras / CDM" },
   { id: "myBuilds", label: "My builds", ru: "Мои сборки" },
   { id: "downloads", label: "Downloads", ru: "Загрузки" },
   { id: "news", label: "News", ru: "Новости" },

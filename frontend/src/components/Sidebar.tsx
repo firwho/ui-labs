@@ -2,6 +2,7 @@
 /* eslint-disable-next-line no-restricted-imports */
 import {
   LayoutGrid,
+  Sparkles,
   Layers3,
   Download,
   Newspaper,
@@ -28,6 +29,7 @@ import "./sidebar-navigation.css";
 
 const icons = {
   home: LayoutGrid,
+  weakauras: Sparkles,
   myBuilds: Layers3,
   downloads: Download,
   news: Newspaper,
@@ -122,16 +124,11 @@ export default function Sidebar() {
   const section =
     activePage === "build"
       ? source
-      : [
-            "games",
-            "details",
-            "profiles",
-            "uipacks",
-            "auras",
-            "weakauras",
-          ].includes(activePage)
-        ? "home"
-        : activePage;
+      : activePage === "weakauras" || activePage === "auras"
+        ? "weakauras"
+        : ["games", "details", "profiles", "uipacks"].includes(activePage)
+          ? "home"
+          : activePage;
   const account = ru ? "Аккаунт" : "Account";
   const settings = ru ? "Настройки" : "Settings";
   const login = profile.loginPending

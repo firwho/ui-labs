@@ -101,7 +101,7 @@ beforeEach(() => {
 });
 
 describe("sidebar", () => {
-  it("keeps all six destinations in order for guests, including in compact mode", () => {
+  it("keeps all seven destinations in order for guests, including in compact mode", () => {
     for (const compact of [false, true]) {
       view.sidebarCollapsed = compact;
       view.resolvedTheme = compact ? "light" : "dark";
@@ -110,6 +110,7 @@ describe("sidebar", () => {
         Array.from(html.matchAll(/data-page="([^"]+)"/g), (match) => match[1]),
       ).toEqual([
         "home",
+        "weakauras",
         "myBuilds",
         "downloads",
         "news",
@@ -117,7 +118,8 @@ describe("sidebar", () => {
         "settings",
       ]);
       for (const name of [
-        "Каталог",
+        "UI-паки",
+        "WeakAuras / CDM",
         "Мои сборки",
         "Загрузки",
         "Новости",
@@ -126,14 +128,14 @@ describe("sidebar", () => {
       ]) {
         expect(html).toContain('aria-label="' + name + '"');
       }
-      expect(html).not.toContain("WeakAuras");
     }
     expect(pageShortcuts).toEqual({
       home: "1",
-      myBuilds: "2",
-      downloads: "3",
-      news: "4",
-      account: "5",
+      weakauras: "2",
+      myBuilds: "3",
+      downloads: "4",
+      news: "5",
+      account: "6",
       settings: ",",
     });
   });
@@ -144,7 +146,7 @@ describe("sidebar", () => {
       view.resolvedTheme = theme;
       const html = sidebar();
       const nav = html.split("<nav")[1].split("</nav>")[0];
-      expect(nav.match(/data-page=/g)).toHaveLength(4);
+      expect(nav.match(/data-page=/g)).toHaveLength(5);
       expect(nav).not.toContain('data-page="account"');
       expect(nav).toContain('class="rail-count">2</span>');
       expect(nav.match(/class="rail-count"/g)).toHaveLength(1);
@@ -221,7 +223,8 @@ describe("sidebar", () => {
   });
 
   it.each([
-    ["home", "Каталог", "К каталогу"],
+    ["home", "UI-паки", "К каталогу"],
+    ["weakauras", "WeakAuras / CDM", "К WeakAuras / CDM"],
     ["myBuilds", "Мои сборки", "К моим сборкам"],
   ])("retains the build origin %s", (source, label, back) => {
     view.activePage = "build";
@@ -232,18 +235,17 @@ describe("sidebar", () => {
     expect(renderToStaticMarkup(<TopNav />)).toContain(back);
   });
 
-  it("keeps tools under Catalog in English", () => {
+  it("keeps UI tools under UI Packs and aura pages under WeakAuras / CDM in English", () => {
     view.language = "English";
-    for (const page of [
-      "games",
-      "details",
-      "profiles",
-      "auras",
-      "weakauras",
-      "uipacks",
-    ]) {
+    for (const page of ["games", "details", "profiles", "uipacks"]) {
       view.activePage = page;
-      expect(sidebar()).toContain('aria-label="Catalog" aria-current="page"');
+      expect(sidebar()).toContain('aria-label="UI Packs" aria-current="page"');
+    }
+    for (const page of ["weakauras", "auras"]) {
+      view.activePage = page;
+      expect(sidebar()).toContain(
+        'aria-label="WeakAuras / CDM" aria-current="page"',
+      );
     }
   });
 

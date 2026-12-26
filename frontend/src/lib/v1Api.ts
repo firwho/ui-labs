@@ -156,6 +156,7 @@ export function mapV1CatalogToStorefront(data: V1CatalogResponse): {
       return {
         id: p.id,
         name: p.name,
+        kind: p.kind === "aura" ? "aura" : "ui",
         editions: p.gameIds,
         status: p.isFree ? "available" : "locked",
         cover: {
