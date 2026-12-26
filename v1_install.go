@@ -31,31 +31,35 @@ type v1DownloadAuth struct {
 	Instructions   string        `json:"instructions"`
 }
 
-func (a *App) InstallV1Package(packID, versionID, channel string) error {
-	if !packageIDPattern.MatchString(packID) {
-		return errors.New("Неизвестный пакет")
+func (a *App) InstallV1Package(packID, versionID, channel, gameID string) (string, error) {
+	if !validV1Request(packID, versionID, channel) || versionID == "" || !gameIDs[gameID] {
+		return "", errors.New("Укажите пакет, выпуск и версию WoW")
 	}
-	if channel == "" {
-		channel = "stable"
+	taskID, err := randomToken()
+	if err != nil {
+		return "", err
 	}
 	m := a.installer
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if err := m.load(); err != nil {
-		return err
+		return "", err
 	}
 	if m.cancel != nil {
-		return errors.New("Другая установка уже выполняется")
+		return "", errors.New("Другая установка уже выполняется")
+	}
+	if m.config.Folders[gameID] == "" {
+		return "", errors.New("Выберите папку версии WoW")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	m.cancel = cancel
 	m.done = make(chan struct{})
-	m.task = &InstallTask{PackageID: packID, Name: packID, Phase: "authorizing", Message: "Проверяем доступ и версию пакета"}
-	go a.runV1Package(ctx, packID, versionID, channel)
-	return nil
+	m.task = &InstallTask{TaskID: taskID, GameID: gameID, PackageID: packID, Name: packID, Phase: "authorizing", Message: "Проверяем доступ и версию пакета"}
+	go a.runV1Package(ctx, packID, versionID, channel, gameID)
+	return taskID, nil
 }
 
-func (a *App) runV1Package(ctx context.Context, packID, versionID, channel string) {
+func (a *App) runV1Package(ctx context.Context, packID, versionID, channel, gameID string) {
 	m := a.installer
 	defer func() {
 		m.mu.Lock()
@@ -64,7 +68,7 @@ func (a *App) runV1Package(ctx context.Context, packID, versionID, channel strin
 		close(m.done)
 		m.mu.Unlock()
 	}()
-	err := a.performV1Package(ctx, packID, versionID, channel)
+	err := a.performV1Package(ctx, packID, versionID, channel, gameID)
 	if err != nil {
 		phase := "error"
 		message := err.Error()
@@ -76,14 +80,17 @@ func (a *App) runV1Package(ctx context.Context, packID, versionID, channel strin
 	}
 }
 
-func (a *App) performV1Package(ctx context.Context, packID, versionID, channel string) error {
-	raw, err := a.AuthorizeV1Download(packID, versionID, channel)
+func (a *App) performV1Package(ctx context.Context, packID, versionID, channel, gameID string) error {
+	raw, err := a.authorizeV1(packID, versionID, channel, gameID)
 	if err != nil {
 		return err
 	}
 	var auth v1DownloadAuth
 	if err := json.Unmarshal(raw, &auth); err != nil {
 		return errors.New("Некорректный ответ авторизации загрузки")
+	}
+	if auth.GameID != gameID || auth.PackID != packID || auth.VersionID != versionID || auth.Channel != channel || auth.Version == "" {
+		return errors.New("Сервер вернул другой выпуск или версию WoW. Обновите каталог")
 	}
 	if !gameIDs[auth.GameID] || !hashPattern.MatchString(auth.SHA256) || auth.Size <= 0 || auth.Size > 512<<20 {
 		return errors.New("Некорректные метаданные пакета")
@@ -98,7 +105,7 @@ func (a *App) performV1Package(ctx context.Context, packID, versionID, channel s
 	m.task.Version = auth.Version
 	m.task.Kind = "ui"
 	m.task.Total = auth.Size
-	folder := m.config.Folders[auth.GameID]
+	folder := m.config.Folders[gameID]
 	m.mu.Unlock()
 
 	if _, err = validateGameFolder(folder); err != nil {
@@ -144,6 +151,7 @@ func (a *App) performV1Package(ctx context.Context, packID, versionID, channel s
 	}
 
 	receipt := InstallReceipt{
+		VersionID: versionID, Channel: channel,
 		Package: PackageInfo{
 			ID:           auth.PackID,
 			Name:         auth.PackID,
@@ -165,7 +173,7 @@ func (a *App) performV1Package(ctx context.Context, packID, versionID, channel s
 	previous := append([]InstallReceipt{}, m.config.Installed...)
 	next := make([]InstallReceipt, 0, len(m.config.Installed)+1)
 	for _, r := range m.config.Installed {
-		if r.Package.ID == auth.PackID || (r.Package.Kind == "ui" && r.Package.GameID == auth.GameID) {
+		if r.Package.Kind == "ui" && r.Package.GameID == gameID {
 			continue
 		}
 		next = append(next, r)
@@ -275,6 +283,7 @@ func (a *App) downloadV1File(ctx context.Context, auth v1DownloadAuth, path stri
 				resp, err := a.openV1Stream(ctx, streamPath, map[string]any{
 					"packId":    auth.PackID,
 					"versionId": auth.VersionID,
+					"gameId":    auth.GameID,
 					"channel":   auth.Channel,
 					"part":      i,
 				})
@@ -289,6 +298,7 @@ func (a *App) downloadV1File(ctx context.Context, auth v1DownloadAuth, path stri
 			resp, err := a.openV1Stream(ctx, streamPath, map[string]any{
 				"packId":    auth.PackID,
 				"versionId": auth.VersionID,
+				"gameId":    auth.GameID,
 				"channel":   auth.Channel,
 			})
 			if err != nil {

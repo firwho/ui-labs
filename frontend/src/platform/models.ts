@@ -101,6 +101,8 @@ export namespace main {
 		}
 	}
 	export class InstallReceipt {
+	    versionId?: string;
+	    channel?: "stable" | "beta";
 	    package: PackageInfo;
 	    folder: string;
 	    auraFile: string;
@@ -113,6 +115,8 @@ export namespace main {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.versionId = source["versionId"];
+	        this.channel = source["channel"];
 	        this.package = this.convertValues(source["package"], PackageInfo);
 	        this.folder = source["folder"];
 	        this.auraFile = source["auraFile"];
@@ -139,6 +143,8 @@ export namespace main {
 		}
 	}
 	export class InstallTask {
+	    taskId?: string;
+	    gameId?: string;
 	    packageId: string;
 	    name: string;
 	    version: string;
@@ -155,6 +161,8 @@ export namespace main {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.taskId = source["taskId"];
+	        this.gameId = source["gameId"];
 	        this.packageId = source["packageId"];
 	        this.name = source["name"];
 	        this.version = source["version"];

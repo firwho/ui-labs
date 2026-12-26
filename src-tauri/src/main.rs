@@ -63,6 +63,10 @@ impl Engine {
             "BeginDiscordLogin",
             "LogoutDiscord",
             "CheckEntitlement",
+            "CreatorMemberships",
+            "RedeemAccessCode",
+            "AuthorizeV1Download",
+            "InstallV1Package",
             "PackageCatalog",
             "InstallerState",
             "InstallPackage",
@@ -74,6 +78,28 @@ impl Engine {
         ];
         if !allowed.contains(&method) || !args.is_array() {
             return Err("Unknown desktop command".into());
+        }
+        let values = args.as_array().ok_or("Invalid arguments")?;
+        let valid = match method {
+            "CreatorMemberships" => values.len() == 1 && values[0].is_boolean(),
+            "RedeemAccessCode" => {
+                values.len() == 1 && values[0].as_str().is_some_and(|s| s.len() == 13)
+            }
+            "AuthorizeV1Download" | "InstallV1Package" => {
+                let install = method == "InstallV1Package";
+                values.len() == (if install { 4 } else { 3 })
+                    && values
+                        .iter()
+                        .all(|v| v.as_str().is_some_and(|s| s.len() <= 128))
+                    && matches!(values[2].as_str(), Some("stable" | "beta"))
+                    && (!install
+                        || (!values[1].as_str().unwrap_or_default().is_empty()
+                            && !values[3].as_str().unwrap_or_default().is_empty()))
+            }
+            _ => true,
+        };
+        if !valid {
+            return Err("Invalid desktop arguments".into());
         }
         let line = serde_json::to_vec(&serde_json::json!({"method":method,"args":args}))
             .map_err(|_| "Invalid request")?;

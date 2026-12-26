@@ -150,6 +150,9 @@ describe("v1Api", () => {
     const free = res.builds.find((b) => b.id === "rasl-free")!;
     expect(paid.status).toBe("locked");
     expect(paid.version).toBe("2.1.0");
+    expect(paid.releases).toEqual([
+      { id: "v1", gameId: "midnight", version: "2.1.0" },
+    ]);
     expect(paid.supported.map((g) => g.id)).toEqual(["midnight"]);
     expect(paid.style).toBe("Dark");
     expect(free.status).toBe("available");
@@ -159,6 +162,22 @@ describe("v1Api", () => {
     expect(direct.builds).toHaveLength(2);
   });
 
+  it("maps only matching, published stable releases per edition", () => {
+    const data = structuredClone(sampleResponse);
+    const pack = data.packs[0],
+      first = pack.latestVersion!;
+    pack.gameIds = ["wrath-classic", "midnight"];
+    pack.latestVersions = [
+      first,
+      { ...first, id: "wrath", gameId: "wrath-classic" },
+      { ...first, id: "beta", channel: "beta" },
+      { ...first, isLatest: false },
+      { ...first, packId: "other" },
+    ];
+    expect(
+      mapV1CatalogToStorefront(data).builds[0].releases?.map((r) => r.id),
+    ).toEqual(["v1", "wrath"]);
+  });
   it("falls back to bundled FirwhoUI logo and DPS covers when D1 omits image URLs", () => {
     const payload: V1CatalogResponse = {
       schema: 2,

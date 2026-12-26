@@ -4,9 +4,9 @@ import firwhoLogo from "../assets/catalog/creators/firwho-symbol.png";
 import dpsColor from "../assets/catalog/user/ui-dps-color.png";
 import dpsDark from "../assets/catalog/user/ui-dps-dark.png";
 
-export const API_BASE_URL = (
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) || ""
-).replace(/\/+$/, "");
+import worker from "./worker.json";
+
+export const API_BASE_URL = worker.origin;
 
 export type V1Localized = { ru: string; en: string };
 
@@ -58,6 +58,10 @@ export type V1Pack = {
   description: V1Localized;
   updatedAt: number;
   latestVersion: V1Version | null;
+  latestVersions?: Pick<
+    V1Version,
+    "id" | "packId" | "channel" | "version" | "gameId" | "isLatest"
+  >[];
   requiredRoles: { guildId: string; roleName: string; channel: string }[];
 };
 
@@ -103,7 +107,10 @@ function isoDate(ms: number): string | undefined {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
-function deriveMethods(socials: V1Creator["socials"], isFree: boolean): string[] {
+function deriveMethods(
+  socials: V1Creator["socials"],
+  isFree: boolean,
+): string[] {
   const methods: string[] = [];
   if (isFree) methods.push("free");
   if (socials.patreon) methods.push("Patreon");
@@ -167,6 +174,19 @@ export function mapV1CatalogToStorefront(data: V1CatalogResponse): {
         resolutions: p.resolutions,
         installer: p.hasInstaller,
         version: p.latestVersion?.version,
+        releases: (
+          p.latestVersions ?? (p.latestVersion ? [p.latestVersion] : [])
+        )
+          .filter(
+            (v) =>
+              v.packId === p.id &&
+              v.channel === "stable" &&
+              v.isLatest &&
+              v.id &&
+              v.version &&
+              p.gameIds.includes(v.gameId),
+          )
+          .map(({ id, gameId, version }) => ({ id, gameId, version })),
         style:
           p.variant === "dark"
             ? "Dark"
@@ -213,7 +233,10 @@ export function mapV1CatalogToStorefront(data: V1CatalogResponse): {
         author,
         creator: author.name,
         supported,
-        game: supported[0],
+        game:
+          supported.find((g) =>
+            build.releases?.some((r) => r.gameId === g.id),
+          ) ?? supported[0],
         sample: false,
       } as CatalogBuild;
     }),

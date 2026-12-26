@@ -1,8 +1,14 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const { origin } = JSON.parse(readFileSync(resolve(root, "frontend/src/lib/worker.json"), "utf8"));
+const config = JSON.parse(readFileSync(resolve(root, "src-tauri/tauri.conf.json"), "utf8"));
+if (new URL(origin).protocol !== "https:" || new URL(origin).origin !== origin ||
+    !config.app.security.csp.split(/[ ;]+/).includes(origin)) {
+  throw new Error("Worker origin must be HTTPS and included in Tauri CSP");
+}
 const mode = process.argv[2] || "build";
 const targetIndex = process.argv.indexOf("--target");
 const host = `${process.arch === "arm64" ? "aarch64" : "x86_64"}-${process.platform === "win32" ? "pc-windows-msvc" : process.platform === "darwin" ? "apple-darwin" : "unknown-linux-gnu"}`;
@@ -31,7 +37,7 @@ run(
     "sidecar",
     "-trimpath",
     "-ldflags",
-    "-s -w -X main.authAPIURL=https://firwho-auth.cherkes1010.workers.dev -X main.discordClientID=1533801206781182073",
+    `-s -w -X main.authAPIURL=${origin} -X main.discordClientID=1533801206781182073`,
     "-o",
     engine,
     ".",

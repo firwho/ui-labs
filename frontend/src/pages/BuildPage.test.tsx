@@ -89,7 +89,12 @@ describe("build page", () => {
     const base = sampleBuilds[0];
     view.language = "Русский";
     view.edition = "all";
-    view.custom = { ...base, sample: false, version: "1.0.0" };
+    view.custom = {
+      ...base,
+      sample: false,
+      version: "1.0.0",
+      releases: [{ id: "v1", gameId: base.game.id, version: "1.0.0" }],
+    };
     try {
       const html = renderToStaticMarkup(<BuildPage />);
       expect(html).toContain("Живой каталог");
@@ -98,6 +103,26 @@ describe("build page", () => {
       expect(html).not.toContain("disabled=");
     } finally {
       view.custom = null;
+    }
+  });
+  it("does not offer an archive from another WoW edition", () => {
+    const base = sampleBuilds.find((b) => b.supported.length > 1)!;
+    view.edition = base.supported[1].id;
+    view.language = "Русский";
+    view.custom = {
+      ...base,
+      sample: false,
+      version: "9.9.9",
+      releases: [{ id: "a", gameId: base.supported[0].id, version: "9.9.9" }],
+    };
+    try {
+      const html = renderToStaticMarkup(<BuildPage />);
+      expect(html).toContain("Для выбранной версии WoW пока нет");
+      expect(html).toContain("disabled=");
+      expect(html).not.toContain("v9.9.9");
+    } finally {
+      view.custom = null;
+      view.edition = "all";
     }
   });
   it("disables live install when no release is published yet", () => {

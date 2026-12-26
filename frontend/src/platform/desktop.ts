@@ -40,9 +40,11 @@ export const AuthorizeV1Download = (
   ]);
 export const InstallV1Package = (
   packId: string,
-  versionId = "",
-  channel = "stable",
-) => desktopCall<void>("InstallV1Package", [packId, versionId, channel]);
+  versionId: string,
+  channel: "stable" | "beta",
+  gameId: string,
+) =>
+  desktopCall<string>("InstallV1Package", [packId, versionId, channel, gameId]);
 export async function BeginDiscordLogin() {
   const url = await desktopCall<string>("BeginDiscordLogin");
   await openUrl(url);

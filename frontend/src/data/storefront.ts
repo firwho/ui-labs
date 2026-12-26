@@ -31,6 +31,7 @@ type Build = {
   resolutions: readonly string[];
   installer: boolean | null;
   version?: string;
+  releases?: { id: string; gameId: string; version: string }[];
   style?: "Dark" | "Color";
 };
 type CreatorRecord = {

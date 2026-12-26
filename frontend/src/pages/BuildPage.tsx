@@ -8,13 +8,9 @@ import AuraPreviewGallery from "../components/AuraPreviewGallery";
 import { classesForEdition } from "../data/auraClasses";
 import { auraPreviews } from "../data/auraPreviews";
 import { buildStates, type CatalogBuild } from "../data/storefront";
-import {
-  ChoosePackageGameFolder,
-  InstallV1Package,
-  nativeAvailable,
-} from "../platform/desktop";
+import { ChoosePackageGameFolder, nativeAvailable } from "../platform/desktop";
 import { useCatalogStore } from "../store/catalogStore";
-import { usePackageStore } from "../store/packageStore";
+import { taskActive, usePackageStore } from "../store/packageStore";
 import { useUIStore } from "../store/uiStore";
 import { CreatorCover, CreatorAvatar } from "../components/CreatorArt";
 import "./home.css";
@@ -358,33 +354,42 @@ function LiveInstall({
   game: CatalogBuild["game"];
   ru: boolean;
 }) {
-  const [busy, setBusy] = useState(false);
+  const busy = usePackageStore(
+    (s) => !!s.pendingInstall || taskActive(s.state?.task?.phase),
+  );
+  const installV1 = usePackageStore((s) => s.installV1);
+  const release = build.releases?.find((r) => r.gameId === game.id);
+  const version = release?.version;
   const savedFolder = usePackageStore((s) => s.state?.folders?.[game.id]);
   const receipt = usePackageStore((s) =>
-    s.state?.installed?.find((item) => item.package?.id === build.id),
+    s.state?.installed?.find(
+      (item) =>
+        item.package?.id === build.id &&
+        item.package.gameId === game.id &&
+        item.folder === savedFolder,
+    ),
   );
-  const chooseFolder = usePackageStore((s) => s.chooseFolder);
   const poll = usePackageStore((s) => s.poll);
-  const hasRelease = Boolean(build.version);
+  const hasRelease = Boolean(release?.id && version);
   const installedVersion = receipt?.package?.version;
   const hasUpdate = Boolean(
-    hasRelease && installedVersion && installedVersion !== build.version,
+    hasRelease && installedVersion && installedVersion !== version,
   );
   const isUpToDate = Boolean(
-    hasRelease && installedVersion && installedVersion === build.version,
+    hasRelease && installedVersion && installedVersion === version,
   );
 
   const pickFolder = async () => {
     try {
       const picked = await ChoosePackageGameFolder(game.id);
       if (picked) await poll();
-    } catch {
-      await chooseFolder(game.id);
+    } catch (error) {
+      Toast.error(String(error));
     }
   };
 
   const handleInstall = async () => {
-    if (!hasRelease || busy) return;
+    if (!release || !hasRelease || busy) return;
     if (!nativeAvailable()) {
       Toast.info(
         ru
@@ -397,23 +402,26 @@ function LiveInstall({
       await pickFolder();
       return;
     }
-    setBusy(true);
     try {
-      await InstallV1Package(build.id, "", "stable");
-      await poll();
-      Toast.success(
-        ru
-          ? `Сборка ${build.name} v${build.version} установлена`
-          : `${build.name} v${build.version} installed`,
-      );
+      const result = await installV1(build.id, release.id, game.id);
+      if (result.phase === "completed") {
+        Toast.success(
+          ru
+            ? `Сборка ${build.name} v${result.version} установлена · ${game.title}`
+            : `${build.name} v${result.version} installed · ${game.title}`,
+        );
+      } else if (result.phase === "cancelled") {
+        Toast.info(ru ? "Установка отменена" : "Installation cancelled");
+      }
     } catch (error) {
       Toast.error(
         error instanceof Error
           ? error.message
-          : String(error || (ru ? "Не удалось установить сборку" : "Installation failed")),
+          : String(
+              error ||
+                (ru ? "Не удалось установить сборку" : "Installation failed"),
+            ),
       );
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -421,7 +429,7 @@ function LiveInstall({
     <section className="build-options">
       <div className="build-section-heading">
         <h2>{ru ? "Установка" : "Installation"}</h2>
-        {hasRelease && <span>v{build.version}</span>}
+        {hasRelease && <span>v{version}</span>}
       </div>
       <p>
         {game.title}
@@ -436,7 +444,9 @@ function LiveInstall({
         onClick={() => void handleInstall()}
       >
         <Icon
-          name={hasUpdate || build.status === "update" ? "RefreshCw" : "Download"}
+          name={
+            hasUpdate || build.status === "update" ? "RefreshCw" : "Download"
+          }
           size={18}
         />
         {busy
@@ -445,8 +455,8 @@ function LiveInstall({
             : "Installing..."
           : hasUpdate
             ? ru
-              ? `Обновить до v${build.version}`
-              : `Update to v${build.version}`
+              ? `Обновить до v${version}`
+              : `Update to v${version}`
             : isUpToDate
               ? ru
                 ? "Переустановить"
@@ -465,14 +475,18 @@ function LiveInstall({
             ? "Проверка роли Discord и резервная копия выполняются автоматически."
             : "Discord role check and backup run automatically."
           : ru
-            ? "Автор ещё не загрузил архив для этой сборки."
-            : "The creator has not published an archive for this build yet."}
+            ? "Для выбранной версии WoW пока нет опубликованного архива."
+            : "No archive has been published for this WoW edition yet."}
       </small>
       <div className="build-path">
         <strong>{ru ? "Папка игры" : "Game folder"}</strong>
         {savedFolder && <p>{savedFolder}</p>}
         {nativeAvailable() ? (
-          <button className="build-link" onClick={() => void pickFolder()}>
+          <button
+            className="build-link"
+            disabled={busy}
+            onClick={() => void pickFolder()}
+          >
             <Icon name="FolderOpen" size={18} />
             {savedFolder
               ? ru

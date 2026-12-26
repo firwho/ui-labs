@@ -3,6 +3,7 @@ import {
   PackageCatalog,
   InstallerState,
   InstallPackage,
+  InstallV1Package,
   CancelPackageInstall,
   CopyPackageAura,
   ChoosePackageGameFolder,
@@ -24,12 +25,19 @@ type PackageState = {
   pendingInstall: string;
   loadCatalog: () => Promise<void>;
   poll: () => Promise<void>;
+  installV1: (
+    id: string,
+    versionId: string,
+    gameId: string,
+    channel?: "stable" | "beta",
+  ) => Promise<main.InstallTask>;
   install: (id: string) => Promise<void>;
   cancel: () => Promise<void>;
   copyAura: (id: string) => Promise<void>;
   chooseFolder: (id: string) => Promise<void>;
 };
 let polling = false;
+let trackingV1 = false;
 export const usePackageStore = create<PackageState>((set, get) => ({
   packages: [],
   configured: false,
@@ -60,14 +68,50 @@ export const usePackageStore = create<PackageState>((set, get) => ({
     }
   },
   poll: async () => {
-    if (polling) return;
+    if (polling || trackingV1) return;
     polling = true;
     try {
-      set({ state: await InstallerState() });
+      const state = await InstallerState();
+      if (!trackingV1) set({ state });
     } catch (error) {
       set({ actionError: String(error) });
     } finally {
       polling = false;
+    }
+  },
+  // Acknowledging the command only starts the job. Keep observing it even if
+  // the user changes games or leaves the build page.
+  installV1: async (id, versionId, gameId, channel = "stable") => {
+    if (get().pendingInstall || taskActive(get().state?.task?.phase))
+      throw new Error("Another installation is in progress");
+    trackingV1 = true;
+    set({ pendingInstall: id, actionError: "" });
+    try {
+      const taskId = await InstallV1Package(id, versionId, channel, gameId);
+      for (;;) {
+        const state = await InstallerState();
+        set({ state });
+        const task = state.task;
+        if (
+          !taskId ||
+          !task ||
+          task.taskId !== taskId ||
+          task.packageId !== id ||
+          task.gameId !== gameId
+        )
+          throw new Error("Installation status unavailable");
+        if (task.phase === "completed" || task.phase === "cancelled")
+          return task;
+        if (task.phase === "error")
+          throw new Error(task.message || "Installation failed");
+        await new Promise((resolve) => setTimeout(resolve, 750));
+      }
+    } catch (error) {
+      set({ actionError: String(error) });
+      throw error;
+    } finally {
+      trackingV1 = false;
+      set({ pendingInstall: "" });
     }
   },
   install: async (id) => {

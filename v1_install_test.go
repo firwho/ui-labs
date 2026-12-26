@@ -5,12 +5,14 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -78,7 +80,8 @@ func TestInstallV1PackageStreamsVerifiesAndBacksUpAddons(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := a.InstallV1Package("firwho-dps-color", "v1", "stable"); err != nil {
+	taskID, err := a.InstallV1Package("firwho-dps-color", "v1", "stable", "midnight")
+	if err != nil {
 		t.Fatal(err)
 	}
 	a.installer.mu.Lock()
@@ -90,7 +93,7 @@ func TestInstallV1PackageStreamsVerifiesAndBacksUpAddons(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if state.Task == nil || state.Task.Phase != "completed" {
+	if state.Task == nil || taskID == "" || state.Task.TaskID != taskID || state.Task.GameID != "midnight" || state.Task.Phase != "completed" {
 		t.Fatalf("expected completed task, got %#v", state.Task)
 	}
 	if len(state.Installed) != 1 || state.Installed[0].Package.ID != "firwho-dps-color" {
@@ -104,5 +107,28 @@ func TestInstallV1PackageStreamsVerifiesAndBacksUpAddons(t *testing.T) {
 	}
 	if a.auth.session != "rotated-stream-session" {
 		t.Fatalf("expected rotated stream session to be persisted, got %s", a.auth.session)
+	}
+}
+
+func TestV1RejectMismatchedReleaseBeforeFileAccess(t *testing.T) {
+	for _, field := range []string{"packId", "versionId", "gameId", "channel"} {
+		t.Run(field, func(t *testing.T) {
+			a := mockAuth(t, func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path != "/v1/downloads/authorize" {
+					t.Errorf("unexpected download: %s", r.URL.Path)
+				}
+				var req map[string]string
+				if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req["gameId"] != "midnight" {
+					t.Error("missing selected game")
+				}
+				req[field] = "different"
+				req["version"] = "1"
+				_ = json.NewEncoder(w).Encode(req)
+			})
+			err := a.performV1Package(context.Background(), "demo", "v1", "stable", "midnight")
+			if err == nil || !strings.Contains(err.Error(), "другой выпуск") {
+				t.Fatalf("expected release mismatch: %v", err)
+			}
+		})
 	}
 }

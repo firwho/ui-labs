@@ -17,6 +17,7 @@ function DownloadHistory() {
     poll,
     cancel,
     install,
+    installV1,
     copyAura,
     copied,
     copying,
@@ -114,7 +115,10 @@ function DownloadHistory() {
         )}
         <div className="utility-receipts">
           {state?.installed?.map((receipt) => (
-            <article className="utility-receipt" key={receipt.package.id}>
+            <article
+              className="utility-receipt"
+              key={receipt.package.gameId + ":" + receipt.package.id}
+            >
               <div>
                 <strong>{receipt.package.name}</strong>
                 <small>
@@ -157,10 +161,27 @@ function DownloadHistory() {
                 <button
                   className="hub-button"
                   disabled={busy}
-                  onClick={() => void install(receipt.package.id)}
+                  onClick={() => {
+                    if (receipt.versionId) {
+                      void installV1(
+                        receipt.package.id,
+                        receipt.versionId,
+                        receipt.package.gameId,
+                        receipt.channel,
+                      ).catch(() => {
+                        /* Displayed via actionError. */
+                      });
+                    } else void install(receipt.package.id);
+                  }}
                 >
                   <Icon name="Download" />
-                  {ru ? "Проверить и загрузить" : "Check and download"}
+                  {receipt.versionId
+                    ? ru
+                      ? "Переустановить"
+                      : "Reinstall"
+                    : ru
+                      ? "Проверить и загрузить"
+                      : "Check and download"}
                 </button>
               </div>
             </article>

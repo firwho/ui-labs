@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"regexp"
 )
 
 // Private stdin/stdout transport. No listening socket or credentials in arguments.
@@ -35,6 +36,8 @@ func main() {
 	}
 }
 
+var invitePattern = regexp.MustCompile("^UIL-[A-Z0-9]{4}-[A-Z0-9]{4}$")
+
 func engineDispatch(a *App, method string, args []json.RawMessage) (any, error) {
 	arg := func(i int) string {
 		var value string
@@ -55,17 +58,27 @@ func engineDispatch(a *App, method string, args []json.RawMessage) (any, error) 
 	case "CheckEntitlement":
 		return a.CheckEntitlement(arg(0))
 	case "CreatorMemberships":
-		var force bool
-		if len(args) > 0 {
-			_ = json.Unmarshal(args[0], &force)
+		var force *bool
+		if len(args) != 1 || json.Unmarshal(args[0], &force) != nil || force == nil {
+			return nil, errors.New("Invalid membership request")
 		}
-		return a.CreatorMemberships(force)
+		return a.CreatorMemberships(*force)
 	case "RedeemAccessCode":
+		if len(args) != 1 || !invitePattern.MatchString(arg(0)) {
+			return nil, errors.New("Invalid invite code")
+		}
 		return a.RedeemAccessCode(arg(0))
 	case "AuthorizeV1Download":
-		return a.AuthorizeV1Download(arg(0), arg(1), arg(2))
+		var version *string
+		if len(args) != 3 || json.Unmarshal(args[1], &version) != nil || version == nil {
+			return nil, errors.New("Invalid download request")
+		}
+		return a.AuthorizeV1Download(arg(0), *version, arg(2))
 	case "InstallV1Package":
-		return nil, a.InstallV1Package(arg(0), arg(1), arg(2))
+		if len(args) != 4 {
+			return nil, errors.New("Invalid install request")
+		}
+		return a.InstallV1Package(arg(0), arg(1), arg(2), arg(3))
 	case "PackageCatalog":
 		return a.PackageCatalog()
 	case "InstallerState":

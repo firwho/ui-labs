@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"regexp"
 )
 
 // postV1 forwards an authenticated POST request to a /v1/* Worker route.
@@ -93,8 +94,25 @@ func (a *App) RedeemAccessCode(code string) (json.RawMessage, error) {
 	return a.auth.postV1("/v1/me/redeem", map[string]string{"code": code})
 }
 
+var v1PackPattern = regexp.MustCompile("^[a-z0-9][a-z0-9-]{0,63}$")
+var v1VersionPattern = regexp.MustCompile("^[A-Za-z0-9._-]{1,128}$")
+
+func validV1Request(packID, versionID, channel string) bool {
+	return v1PackPattern.MatchString(packID) && (versionID == "" || v1VersionPattern.MatchString(versionID)) && (channel == "stable" || channel == "beta")
+}
+
 func (a *App) AuthorizeV1Download(packID, versionID, channel string) (json.RawMessage, error) {
+	return a.authorizeV1(packID, versionID, channel, "")
+}
+
+func (a *App) authorizeV1(packID, versionID, channel, gameID string) (json.RawMessage, error) {
+	if !validV1Request(packID, versionID, channel) {
+		return nil, errors.New("Некорректный запрос версии сборки")
+	}
 	payload := map[string]string{"packId": packID}
+	if gameID != "" {
+		payload["gameId"] = gameID
+	}
 	if versionID != "" {
 		payload["versionId"] = versionID
 	}

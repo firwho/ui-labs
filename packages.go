@@ -42,6 +42,8 @@ type PackageCatalog struct {
 	Packages   []PackageInfo `json:"packages"`
 }
 type InstallTask struct {
+	TaskID    string `json:"taskId,omitempty"`
+	GameID    string `json:"gameId,omitempty"`
 	PackageID string `json:"packageId"`
 	Name      string `json:"name"`
 	Version   string `json:"version"`
@@ -53,6 +55,8 @@ type InstallTask struct {
 	Backup    string `json:"backup"`
 }
 type InstallReceipt struct {
+	VersionID   string      `json:"versionId,omitempty"`
+	Channel     string      `json:"channel,omitempty"`
 	Package     PackageInfo `json:"package"`
 	Folder      string      `json:"folder"`
 	AuraFile    string      `json:"auraFile"`
@@ -419,7 +423,7 @@ func (a *App) performPackage(ctx context.Context, id string) error {
 	previous := append([]InstallReceipt{}, m.config.Installed...)
 	next := []InstallReceipt{}
 	for _, r := range m.config.Installed {
-		if r.Package.ID == p.ID || (p.Kind == "ui" && r.Package.Kind == "ui" && r.Package.GameID == p.GameID) {
+		if r.Package.GameID == p.GameID && (r.Package.ID == p.ID || (p.Kind == "ui" && r.Package.Kind == "ui")) {
 			continue
 		}
 		next = append(next, r)
